@@ -92,11 +92,11 @@ const PAYMENT_STATUS: Record<string, string> = {
 };
 
 const fieldClass =
-  "min-h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#0E4D64] focus:ring-2 focus:ring-[#0E4D64]/20 disabled:cursor-not-allowed disabled:opacity-60";
-const labelClass = "mb-1 block text-xs font-bold text-foreground";
+  "min-h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 py-3 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3.5 sm:text-sm";
+const labelClass = "mb-1.5 block text-sm font-bold text-foreground";
 const panelClass =
-  "min-w-0 rounded-2xl border border-border/80 bg-card shadow-sm";
-const sectionTitleClass = "text-sm font-extrabold tracking-tight text-foreground sm:text-base";
+  "min-w-0 rounded-3xl border border-border/80 bg-card shadow-sm";
+const sectionTitleClass = "text-base font-extrabold tracking-tight text-foreground";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
@@ -153,7 +153,7 @@ function AccountPage() {
       setAddresses(data ?? []);
     } catch (error) {
       console.error("[Account] Failed to load addresses:", error);
-      toast.error("تعذر تحميل عناوين التوصيل.");
+      toast.error("تعذر تحميل عناوين التوصيل. حاول تحديث الصفحة.");
     } finally {
       setLoadingAddresses(false);
     }
@@ -194,13 +194,13 @@ function AccountPage() {
   const roleLabel = useMemo(() => {
     switch (role) {
       case "admin":
-        return "مدير النظام";
+        return "مدير";
       case "vendor":
-        return "تاجر معتمد";
+        return "تاجر";
       case "courier":
-        return "مندوب توصيل";
+        return "عامل توصيل";
       default:
-        return "عميل شهارة";
+        return "عميل";
     }
   }, [role]);
 
@@ -237,11 +237,11 @@ function AccountPage() {
       if (error) throw error;
       await refreshProfile();
       setEditingProfile(false);
-      toast.success("تم تحديث بيانات الحساب بنجاح.");
+      toast.success("تم تحديث بيانات حسابك.");
     } catch (error) {
       console.error("[Account] Failed to save profile:", error);
       toast.error(
-        error instanceof Error ? error.message : "تعذر حفظ بيانات الحساب."
+        error instanceof Error ? error.message : "تعذر حفظ بيانات الحساب.",
       );
     } finally {
       setSaving(false);
@@ -284,7 +284,7 @@ function AccountPage() {
     } catch (error) {
       console.error("[Account] Failed to add address:", error);
       toast.error(
-        error instanceof Error ? error.message : "تعذرت إضافة العنوان."
+        error instanceof Error ? error.message : "تعذرت إضافة العنوان.",
       );
     } finally {
       setSaving(false);
@@ -337,107 +337,117 @@ function AccountPage() {
 
       const remaining = addresses.filter((item) => item.id !== address.id);
       if (address.is_default && remaining.length > 0) {
-        await supabase
+        const { error: defaultError } = await supabase
           .from("addresses")
           .update({ is_default: true })
           .eq("id", remaining[0].id)
           .eq("user_id", user.id);
+        if (defaultError) {
+          console.error(
+            "[Account] Failed to choose replacement default:",
+            defaultError,
+          );
+        }
       }
 
       await loadAddresses();
       toast.success("تم حذف عنوان التوصيل.");
     } catch (error) {
       console.error("[Account] Failed to delete address:", error);
-      toast.error("تعذر حذف العنوان.");
+      toast.error("تعذر حذف العنوان. حاول مرة أخرى.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleSignOut() {
-    if (!window.confirm("هل تريد بالتأكيد تسجيل الخروج؟")) return;
+    if (!window.confirm("هل تريد تسجيل الخروج من حسابك؟")) return;
     try {
       await signOut();
     } catch (error) {
       console.error("[Account] Sign out failed:", error);
-      toast.error("تعذر تسجيل الخروج حالياً.");
+      toast.error("تعذر تسجيل الخروج حالياً. حاول مرة أخرى.");
     }
   }
 
   return (
     <div
       dir="rtl"
-      className="min-h-screen min-w-0 overflow-x-clip bg-background pb-28 text-foreground transition-colors"
+      className="min-h-screen min-w-0 overflow-x-clip bg-background pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-foreground transition-colors md:pb-10"
     >
       <SiteHeader />
 
-      <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-8 pt-3 sm:px-5 sm:pt-5 lg:px-8">
-        {/* الترويسة العليا */}
-        <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-8 pt-4 sm:px-5 sm:pt-5 lg:px-8 lg:pt-6">
+        <div className="mb-5 flex flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#0E4D64] dark:text-[#197494]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D65A31]" />
+            <p className="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               مساحة حسابك في شهارة
             </p>
-            <h1 className="mt-1.5 text-xl font-black tracking-tight sm:text-2xl">
+            <h1 className="mt-2 break-words text-2xl font-black tracking-tight sm:text-3xl">
               أهلاً {firstName}
             </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              إدارة طلباتك، بياناتك الشخصية، وعناوين التوصيل في مكان واحد.
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+              تابع طلباتك، وحدّث بياناتك، واحفظ عناوين التوصيل في مكان واحد.
             </p>
           </div>
 
           <Link
             to="/products"
-            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0E4D64] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0E4D64]/90 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground shadow-[var(--shadow-brand)] transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <ShoppingBag className="h-4 w-4" />
             متابعة التسوق
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
           </Link>
         </div>
 
-        {/* بطاقة الملف الشخصي */}
         <section className={`${panelClass} mb-5 overflow-hidden`}>
-          <div className="h-1.5 bg-gradient-to-l from-[#0E4D64] via-[#0E4D64] to-[#D65A31]" />
-          <div className="p-4 sm:p-5">
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#0E4D64] text-lg font-black text-white shadow-sm sm:h-14 sm:w-14 sm:text-xl">
+          <div className="h-1.5 bg-gradient-to-l from-primary via-primary to-accent" />
+          <div className="p-4 sm:p-6">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-4">
+                <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary text-xl font-black text-primary-foreground shadow-[var(--shadow-brand)] sm:h-[68px] sm:w-[68px] sm:text-2xl">
                   {initials}
                   <span
-                    className="absolute -bottom-1 -left-1 grid h-4 w-4 place-items-center rounded-full border-2 border-card bg-[#D65A31] text-white"
+                    className="absolute -bottom-1 -left-1 grid h-5 w-5 place-items-center rounded-full border-2 border-card bg-accent text-accent-foreground"
                     aria-hidden="true"
                   >
-                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-black sm:text-base">
-                      {profile?.full_name || "المستخدم"}
+                    <h2 className="max-w-full break-words [overflow-wrap:anywhere] text-base font-black sm:text-lg">
+                      {profile?.full_name || "ملفك الشخصي"}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0E4D64]/10 px-2 py-0.5 text-[11px] font-extrabold text-[#0E4D64] dark:bg-white/10 dark:text-white/90">
-                      <ShieldCheck className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-extrabold text-primary">
+                      <ShieldCheck className="h-3.5 w-3.5" />
                       {roleLabel}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {profile?.phone || user?.email || "أضف بيانات التواصل"}
+                  <p className="mt-1 break-all [overflow-wrap:anywhere] text-sm text-muted-foreground">
+                    {profile?.phone || user?.email || "أضف بيانات التواصل الخاصة بك"}
                   </p>
+                  {user?.email && profile?.phone ? (
+                    <p className="mt-1 break-all [overflow-wrap:anywhere] text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => setEditingProfile((cur) => !cur)}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-bold transition hover:bg-muted"
+                onClick={() => setEditingProfile((current) => !current)}
+                aria-expanded={editingProfile}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-extrabold transition hover:border-ring/50 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
               >
                 {editingProfile ? (
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 ) : (
-                  <Edit3 className="h-3.5 w-3.5" />
+                  <Edit3 className="h-4 w-4" />
                 )}
                 {editingProfile ? "إلغاء التعديل" : "تعديل البيانات"}
               </button>
@@ -446,22 +456,29 @@ function AccountPage() {
             {editingProfile ? (
               <form
                 onSubmit={saveProfile}
-                className="mt-4 border-t border-border/80 pt-4"
+                className="mt-5 border-t border-border/80 pt-5"
               >
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="mb-4">
+                  <h3 className={sectionTitleClass}>بياناتك الشخصية</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    استخدم بيانات تواصل صحيحة لتسهيل متابعة طلباتك.
+                  </p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="account-full-name" className={labelClass}>
                       الاسم الكامل
                     </label>
                     <input
                       id="account-full-name"
+                      autoComplete="name"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(event) => setFullName(event.target.value)}
                       required
                       minLength={3}
                       maxLength={120}
                       className={fieldClass}
-                      placeholder="اسمك الكامل"
+                      placeholder="أدخل اسمك الكامل"
                     />
                   </div>
                   <div>
@@ -470,27 +487,33 @@ function AccountPage() {
                     </label>
                     <input
                       id="account-phone"
+                      autoComplete="tel"
+                      inputMode="tel"
                       dir="ltr"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(event) => setPhone(event.target.value)}
                       maxLength={30}
                       className={`${fieldClass} text-left`}
-                      placeholder="770000000"
+                      placeholder="رقم التواصل"
                     />
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end gap-2">
+                <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button
                     type="button"
-                    onClick={() => setEditingProfile(false)}
-                    className="min-h-10 rounded-xl border border-border px-4 py-2 text-xs font-bold"
+                    onClick={() => {
+                      setFullName(profile?.full_name ?? "");
+                      setPhone(profile?.phone ?? "");
+                      setEditingProfile(false);
+                    }}
+                    className="min-h-11 rounded-xl border border-border px-5 py-2.5 text-sm font-bold transition hover:bg-muted"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-10 rounded-xl bg-[#0E4D64] px-5 py-2 text-xs font-extrabold text-white transition hover:bg-[#0E4D64]/90 disabled:opacity-50"
+                    className="min-h-11 rounded-xl bg-primary px-5 py-2.5 text-sm font-extrabold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {saving ? "جارٍ الحفظ..." : "حفظ التغييرات"}
                   </button>
@@ -500,25 +523,24 @@ function AccountPage() {
           </div>
         </section>
 
-        {/* شبكة الاختصارات السريعة */}
-        <section aria-label="اختصارات الحساب" className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <section aria-label="اختصارات الحساب" className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 lg:grid-cols-4">
           <QuickLink
             to="/orders"
-            icon={<Package className="h-4 w-4" />}
+            icon={<Package className="h-5 w-5" />}
             title="طلباتي"
-            description="متابعة حالة الشحن"
+            description="تتبع الطلبات وحالتها"
           />
           <QuickLink
             to="/wallet"
-            icon={<Wallet className="h-4 w-4" />}
+            icon={<Wallet className="h-5 w-5" />}
             title="محفظتي"
-            description="الرصيد والحركات"
+            description="الرصيد والحركات المالية"
           />
           <QuickLink
             to="/favorites"
-            icon={<Heart className="h-4 w-4" />}
+            icon={<Heart className="h-5 w-5" />}
             title="المفضلة"
-            description="المنتجات المحفوظة"
+            description="منتجاتك المحفوظة"
           />
           <button
             type="button"
@@ -527,83 +549,84 @@ function AccountPage() {
                 .getElementById("delivery-addresses")
                 ?.scrollIntoView({ behavior: "smooth", block: "start" })
             }
-            className="group min-w-0 rounded-2xl border border-border/80 bg-card p-3 text-start shadow-sm transition hover:border-[#0E4D64]/40 hover:shadow-md"
+            className="group min-w-0 rounded-2xl border border-border/80 bg-card p-3.5 text-start shadow-sm transition hover:-translate-y-0.5 hover:border-ring/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#D65A31]/15 text-[#D65A31] transition group-hover:bg-[#D65A31] group-hover:text-white">
-              <MapPin className="h-4 w-4" />
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/50 text-accent-foreground transition group-hover:bg-accent sm:h-11 sm:w-11">
+              <MapPin className="h-5 w-5" />
             </span>
-            <span className="mt-2.5 flex items-center justify-between gap-1">
-              <span className="truncate text-xs font-extrabold">العناوين</span>
-              <ChevronLeft className="h-3.5 w-3.5 text-muted-foreground group-hover:text-[#0E4D64]" />
+            <span className="mt-3 flex items-center justify-between gap-1">
+              <span className="truncate text-sm font-extrabold">العناوين</span>
+              <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
             </span>
-            <span className="mt-0.5 block text-[11px] text-muted-foreground">
+            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
               {addresses.length > 0
-                ? `${addresses.length.toLocaleString("ar-YE")} عنوان محفوظ`
-                : "إدارة المواقع"}
+                ? `${addresses.length.toLocaleString("ar")} عنوان محفوظ`
+                : "إدارة مواقع الاستلام"}
             </span>
           </button>
         </section>
 
-        {/* الطلبات الأخيرة والعناوين */}
-        <div className="grid min-w-0 gap-5 lg:grid-cols-2">
-          {/* قسم الطلبات الأخيرة */}
-          <section className={`${panelClass} p-4 sm:p-5`}>
-            <div className="mb-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <section className={`${panelClass} p-4 sm:p-6`}>
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <IconTile>
-                  <Package className="h-4 w-4" />
+                  <Package className="h-5 w-5" />
                 </IconTile>
-                <div>
+                <div className="min-w-0">
                   <h2 className={sectionTitleClass}>أحدث الطلبات</h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    نظرة على آخر مشترياتك
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    نظرة سريعة على آخر مشترياتك
                   </p>
                 </div>
               </div>
               <Link
                 to="/orders"
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0E4D64] hover:underline dark:text-[#2890b3]"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-extrabold text-primary transition hover:bg-primary/5"
               >
                 عرض الكل
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-4 w-4" />
               </Link>
             </div>
 
             {loadingOrders ? (
-              <div className="space-y-2.5">
-                {[1, 2].map((i) => (
-                  <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+              <div className="space-y-3" aria-label="جارٍ تحميل الطلبات">
+                {[1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="h-24 animate-pulse rounded-2xl bg-muted"
+                  />
                 ))}
               </div>
             ) : orders.length === 0 ? (
               <EmptyState
-                icon={<ShoppingBag className="h-5 w-5" />}
+                icon={<ShoppingBag className="h-6 w-6" />}
                 title="لا توجد طلبات حتى الآن"
                 description="عندما تشتري من شهارة، ستجد تفاصيل طلباتك هنا."
                 action={
                   <Link
                     to="/products"
-                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-[#0E4D64] px-3.5 py-2 text-xs font-extrabold text-white"
+                    className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground"
                   >
                     ابدأ التسوق
-                    <ArrowLeft className="h-3 w-3" />
+                    <ArrowLeft className="h-3.5 w-3.5" />
                   </Link>
                 }
               />
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="space-y-3">
                 {orders.map((order) => (
                   <li
                     key={order.id}
-                    className="rounded-xl border border-border/80 bg-background/60 p-3"
+                    className="rounded-2xl border border-border/80 bg-background/60 p-3.5 transition hover:border-ring/40 sm:p-4"
                   >
-                    <div className="flex items-start gap-2.5">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0E4D64]/10 text-[#0E4D64]">
-                        <Package className="h-4 w-4" />
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                        <Package className="h-5 w-5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <p className="text-xs font-extrabold">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="break-all text-sm font-extrabold">
                             طلب #{order.order_number}
                           </p>
                           <StatusPill
@@ -612,20 +635,20 @@ function AccountPage() {
                               order.status === "delivered"
                                 ? "success"
                                 : order.status === "cancelled"
-                                ? "danger"
-                                : "brand"
+                                  ? "danger"
+                                  : "brand"
                             }
                           />
                         </div>
-                        <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-                          <Clock3 className="h-3 w-3" />
+                        <p className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <Clock3 className="h-3.5 w-3.5" />
                           {formatDate(order.created_at)}
                         </p>
-                        <div className="mt-2 flex items-center justify-between text-xs">
-                          <span className="font-black text-[#D65A31]">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-black tabular-nums">
                             {formatPrice(order.total)}
                           </span>
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="min-w-0 break-words text-xs text-muted-foreground">
                             الدفع: {PAYMENT_STATUS[order.payment_status] ?? order.payment_status}
                           </span>
                         </div>
@@ -637,78 +660,94 @@ function AccountPage() {
             )}
           </section>
 
-          {/* قسم عناوين التوصيل */}
           <section
             id="delivery-addresses"
-            className={`${panelClass} scroll-mt-28 p-4 sm:p-5`}
+            className={`${panelClass} scroll-mt-28 p-4 sm:p-6`}
           >
-            <div className="mb-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <IconTile tone="accent">
-                  <MapPin className="h-4 w-4" />
+                  <MapPin className="h-5 w-5" />
                 </IconTile>
-                <div>
+                <div className="min-w-0">
                   <h2 className={sectionTitleClass}>عناوين التوصيل</h2>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">
                     {defaultAddress
-                      ? `الافتراضي: ${defaultAddress.city}`
-                      : "احفظ عنوانك لتسهيل الشحن"}
+                      ? `العنوان الافتراضي: ${defaultAddress.city}`
+                      : "احفظ عنوانك لتسهيل الطلبات القادمة"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setShowAddressForm((cur) => !cur)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[#0E4D64] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#0E4D64]/90"
+                onClick={() => setShowAddressForm((current) => !current)}
+                aria-expanded={showAddressForm}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-xs font-extrabold text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5"
               >
                 {showAddressForm ? (
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 ) : (
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" />
                 )}
-                {showAddressForm ? "إلغاء" : "إضافة"}
+                <span className="hidden sm:inline">
+                  {showAddressForm ? "إلغاء" : "إضافة عنوان"}
+                </span>
+                <span className="sm:hidden">
+                  {showAddressForm ? "إلغاء" : "إضافة"}
+                </span>
               </button>
             </div>
 
             {showAddressForm ? (
               <form
                 onSubmit={addAddress}
-                className="mb-3.5 space-y-3 rounded-xl border border-border bg-muted/40 p-3"
+                className="mb-4 space-y-4 rounded-2xl border border-border bg-muted/30 p-3.5 sm:p-4"
               >
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-sm font-extrabold">عنوان توصيل جديد</h3>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    أدخل التفاصيل التي تساعد المندوب على الوصول إليك.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="address-label" className={labelClass}>
-                      التسمية
+                      تسمية العنوان
                     </label>
                     <select
                       id="address-label"
                       value={addressForm.label}
-                      onChange={(e) =>
-                        setAddressForm((cur) => ({ ...cur, label: e.target.value }))
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          label: event.target.value,
+                        }))
                       }
                       className={fieldClass}
                     >
                       <option value="المنزل">المنزل</option>
                       <option value="العمل">العمل</option>
-                      <option value="أخرى">أخرى</option>
+                      <option value="عنوان آخر">عنوان آخر</option>
                     </select>
                   </div>
                   <div>
                     <label htmlFor="address-recipient" className={labelClass}>
-                      اسم المستلم
+                      اسم المستلم <span className="text-destructive">*</span>
                     </label>
                     <input
                       id="address-recipient"
+                      autoComplete="name"
                       value={addressForm.recipient_name}
-                      onChange={(e) =>
-                        setAddressForm((cur) => ({
-                          ...cur,
-                          recipient_name: e.target.value,
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          recipient_name: event.target.value,
                         }))
                       }
                       required
+                      maxLength={120}
                       className={fieldClass}
-                      placeholder="اسم المستلم"
+                      placeholder="اسم الشخص الذي سيستلم الطلب"
                     />
                   </div>
                   <div>
@@ -717,58 +756,97 @@ function AccountPage() {
                     </label>
                     <input
                       id="address-phone"
+                      autoComplete="tel"
+                      inputMode="tel"
                       dir="ltr"
                       value={addressForm.phone}
-                      onChange={(e) =>
-                        setAddressForm((cur) => ({ ...cur, phone: e.target.value }))
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          phone: event.target.value,
+                        }))
                       }
+                      maxLength={30}
                       className={`${fieldClass} text-left`}
                       placeholder="رقم التواصل"
                     />
                   </div>
                   <div>
                     <label htmlFor="address-city" className={labelClass}>
-                      المدينة / المحافظة
+                      المدينة <span className="text-destructive">*</span>
                     </label>
                     <input
                       id="address-city"
+                      autoComplete="address-level2"
                       value={addressForm.city}
-                      onChange={(e) =>
-                        setAddressForm((cur) => ({ ...cur, city: e.target.value }))
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          city: event.target.value,
+                        }))
                       }
                       required
+                      maxLength={100}
                       className={fieldClass}
-                      placeholder="مثال: صنعاء، عدن..."
+                      placeholder="المدينة"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="address-district" className={labelClass}>
+                      الحي / المنطقة
+                    </label>
+                    <input
+                      id="address-district"
+                      autoComplete="address-level3"
+                      value={addressForm.district}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          district: event.target.value,
+                        }))
+                      }
+                      maxLength={120}
+                      className={fieldClass}
+                      placeholder="الحي أو المنطقة"
                     />
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="address-details" className={labelClass}>
-                      تفاصيل العنوان
+                      تفاصيل العنوان <span className="text-destructive">*</span>
                     </label>
-                    <input
+                    <textarea
                       id="address-details"
+                      autoComplete="street-address"
                       value={addressForm.details}
-                      onChange={(e) =>
-                        setAddressForm((cur) => ({ ...cur, details: e.target.value }))
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          details: event.target.value,
+                        }))
                       }
                       required
-                      className={fieldClass}
-                      placeholder="الشارع، رقم المبنى، أقرب معلم..."
+                      maxLength={500}
+                      rows={3}
+                      className={`${fieldClass} min-h-24 resize-y`}
+                      placeholder="اسم الشارع، رقم المبنى، أقرب معلم..."
                     />
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button
                     type="button"
-                    onClick={() => setShowAddressForm(false)}
-                    className="min-h-9 rounded-xl border border-border px-3 py-1.5 text-xs font-bold"
+                    onClick={() => {
+                      setAddressForm({ ...EMPTY_ADDRESS });
+                      setShowAddressForm(false);
+                    }}
+                    className="min-h-11 rounded-xl border border-border px-4 py-2.5 text-sm font-bold transition hover:bg-muted"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-9 rounded-xl bg-[#0E4D64] px-4 py-1.5 text-xs font-extrabold text-white disabled:opacity-50"
+                    className="min-h-11 rounded-xl bg-primary px-5 py-2.5 text-sm font-extrabold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
                   >
                     {saving ? "جارٍ الحفظ..." : "حفظ العنوان"}
                   </button>
@@ -777,64 +855,96 @@ function AccountPage() {
             ) : null}
 
             {loadingAddresses ? (
-              <div className="space-y-2.5">
-                {[1, 2].map((i) => (
-                  <div key={i} className="h-16 animate-pulse rounded-xl bg-muted" />
+              <div className="space-y-3" aria-label="جارٍ تحميل العناوين">
+                {[1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="h-24 animate-pulse rounded-2xl bg-muted"
+                  />
                 ))}
               </div>
             ) : addresses.length === 0 ? (
               <EmptyState
-                icon={<MapPin className="h-5 w-5" />}
+                icon={<MapPin className="h-6 w-6" />}
                 title="لا توجد عناوين محفوظة"
-                description="احفظ عنوان التوصيل لتسهيل استلام طلباتك."
+                description="أضف عنوان التوصيل لتسهيل إتمام مشترياتك القادمة."
+                action={
+                  !showAddressForm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddressForm(true)}
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground"
+                    >
+                      <Plus className="h-4 w-4" />
+                      إضافة أول عنوان
+                    </button>
+                  ) : null
+                }
               />
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="space-y-3">
                 {addresses.map((address) => (
                   <li
                     key={address.id}
-                    className="rounded-xl border border-border/80 bg-background/60 p-3"
+                    className="rounded-2xl border border-border/80 bg-background/60 p-3.5 sm:p-4"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="text-xs font-black">
-                            {address.label || "العنوان"}
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                        <MapPin className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="break-words text-sm font-extrabold">
+                            {address.label || "عنوان التوصيل"}
                           </h3>
                           {address.is_default ? (
-                            <span className="rounded-full bg-[#0E4D64]/10 px-2 py-0.5 text-[10px] font-bold text-[#0E4D64]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-extrabold text-primary">
+                              <Check className="h-3 w-3" />
                               الافتراضي
                             </span>
                           ) : null}
                         </div>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {address.recipient_name} - {address.city}
+                        <p className="mt-1 break-words text-sm font-semibold">
+                          {address.recipient_name}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {address.phone ? (
+                          <p
+                            dir="ltr"
+                            className="mt-1 break-all text-start text-sm text-muted-foreground"
+                          >
+                            {address.phone}
+                          </p>
+                        ) : null}
+                        <p className="mt-2 break-words text-sm text-muted-foreground">
+                          {[address.city, address.district]
+                            .filter(Boolean)
+                            .join("، ")}
+                        </p>
+                        <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
                           {address.details}
                         </p>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        {!address.is_default ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {!address.is_default ? (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => void makeDefault(address.id)}
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 py-2.5 text-xs font-bold transition hover:border-ring/50 hover:text-primary disabled:opacity-50"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              تعيين كافتراضي
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             disabled={saving}
-                            onClick={() => void makeDefault(address.id)}
-                            className="rounded-lg border border-border px-2 py-1 text-[11px] font-bold transition hover:bg-muted"
+                            onClick={() => void removeAddress(address)}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-destructive/20 px-3 py-2.5 text-xs font-bold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
                           >
-                            تعيين كافتراضي
+                            <Trash2 className="h-3.5 w-3.5" />
+                            حذف العنوان
                           </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void removeAddress(address)}
-                          className="rounded-lg p-1.5 text-destructive transition hover:bg-destructive/10"
-                          title="حذف"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        </div>
                       </div>
                     </div>
                   </li>
@@ -844,50 +954,72 @@ function AccountPage() {
           </section>
         </div>
 
-        {/* تفضيلات الإشعارات */}
-        <section className={`${panelClass} mt-5 p-4 sm:p-5`}>
-          <div className="mb-3.5 flex items-center gap-2.5">
+        <section className={`${panelClass} mt-5 p-4 sm:p-6`}>
+          <div className="mb-4 flex items-center gap-3">
             <IconTile tone="accent">
-              <BellRing className="h-4 w-4" />
+              <BellRing className="h-5 w-5" />
             </IconTile>
-            <div>
-              <h2 className={sectionTitleClass}>تفضيلات الإشعارات</h2>
-              <p className="text-[11px] text-muted-foreground">
-                تحكم في التنبيهات التي تصلك على هاتفك.
+            <div className="min-w-0">
+              <h2 className={sectionTitleClass}>الإشعارات والتفضيلات</h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+                تحكّم في التنبيهات التي تصلك بشأن الطلبات والعروض والحساب.
               </p>
             </div>
           </div>
-          <div className="rounded-xl border border-border/70 bg-background p-2 sm:p-3">
+          <div className="rounded-2xl border border-border/70 bg-background p-2.5 sm:p-4">
             <NotificationPrefsPanel />
           </div>
         </section>
 
-        {/* المساعدة وتسجيل الخروج */}
-        <section className="mt-5 space-y-3">
-          <Link
-            to="/faq"
-            className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 transition hover:border-[#0E4D64]/50 hover:bg-muted/30"
-          >
-            <IconTile>
-              <CircleHelp className="h-4 w-4" />
-            </IconTile>
-            <span className="flex-1">
-              <span className="block text-xs font-black sm:text-sm">مركز المساعدة والأسئلة الشائعة</span>
-              <span className="block text-[11px] text-muted-foreground">
-                إجابات استفسارات الشحن والدفع والضمان
+        <section className={`${panelClass} mt-5 p-4 sm:p-6`}>
+          <div className="mb-4">
+            <h2 className={sectionTitleClass}>المساعدة وأمان الحساب</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+              اختصارات مفيدة لإدارة تجربتك في شهارة.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              to="/faq"
+              className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-2xl border border-border/80 p-3.5 transition hover:border-ring/50 hover:bg-muted/30 sm:p-4"
+            >
+              <IconTile>
+                <CircleHelp className="h-5 w-5" />
+              </IconTile>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold">مركز المساعدة</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                  إجابات عن الطلبات والتوصيل
+                </span>
               </span>
-            </span>
-            <ChevronLeft className="h-4 w-4 text-muted-foreground" />
-          </Link>
+              <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
+            </Link>
+            <div className="flex min-h-[76px] min-w-0 items-center gap-3 rounded-2xl border border-border/80 p-3.5 sm:p-4">
+              <IconTile tone="accent">
+                <ShieldCheck className="h-5 w-5" />
+              </IconTile>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold">أمان حسابك</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                  لا تشارك كلمة المرور أو رموز التحقق.
+                </span>
+              </span>
+            </div>
+          </div>
+        </section>
 
+        <section className="mt-5">
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-2.5 text-xs font-extrabold text-destructive transition hover:bg-destructive/10"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm font-extrabold text-destructive transition hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LogOut className="h-4 w-4" />
-            تسجيل الخروج من الحساب
+            تسجيل الخروج
           </button>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            شهارة · تسوّق بلا حدود
+          </p>
         </section>
       </main>
 
@@ -905,10 +1037,10 @@ function IconTile({
 }) {
   return (
     <span
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
         tone === "accent"
-          ? "bg-[#D65A31]/15 text-[#D65A31]"
-          : "bg-[#0E4D64]/10 text-[#0E4D64] dark:bg-white/10 dark:text-white"
+          ? "bg-accent/55 text-accent-foreground"
+          : "bg-primary/10 text-primary"
       }`}
     >
       {children}
@@ -930,16 +1062,16 @@ function QuickLink({
   return (
     <Link
       to={to}
-      className="group min-w-0 rounded-2xl border border-border/80 bg-card p-3 text-start shadow-sm transition hover:border-[#0E4D64]/40 hover:shadow-md"
+      className="group min-w-0 rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-ring/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
     >
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0E4D64]/10 text-[#0E4D64] transition group-hover:bg-[#0E4D64] group-hover:text-white sm:h-10 sm:w-10">
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:h-11 sm:w-11">
         {icon}
       </span>
-      <span className="mt-2.5 flex items-center justify-between gap-1">
-        <span className="truncate text-xs font-extrabold">{title}</span>
-        <ChevronLeft className="h-3.5 w-3.5 text-muted-foreground group-hover:text-[#0E4D64]" />
+      <span className="mt-3 flex items-center justify-between gap-1">
+        <span className="truncate text-sm font-extrabold">{title}</span>
+        <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
       </span>
-      <span className="mt-0.5 block text-[11px] text-muted-foreground">
+      <span className="mt-1 block text-xs leading-5 text-muted-foreground">
         {description}
       </span>
     </Link>
@@ -958,12 +1090,14 @@ function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center">
-      <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-muted text-[#0E4D64]">
+    <div className="rounded-2xl border border-dashed border-border px-4 py-7 text-center sm:py-9">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-muted text-primary">
         {icon}
       </span>
-      <p className="mt-2 text-xs font-extrabold">{title}</p>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">{description}</p>
+      <p className="mt-3 text-sm font-extrabold">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted-foreground">
+        {description}
+      </p>
       {action}
     </div>
   );
@@ -980,12 +1114,12 @@ function StatusPill({
     tone === "success"
       ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
       : tone === "danger"
-      ? "bg-destructive/10 text-destructive"
-      : "bg-[#0E4D64]/10 text-[#0E4D64] dark:bg-white/10 dark:text-white";
+        ? "bg-destructive/10 text-destructive"
+        : "bg-primary/10 text-primary";
 
   return (
     <span
-      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${classes}`}
+      className={`inline-flex max-w-full whitespace-normal break-words rounded-full px-2.5 py-1 text-xs font-bold ${classes}`}
     >
       {label}
     </span>
