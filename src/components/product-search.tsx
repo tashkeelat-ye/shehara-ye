@@ -90,13 +90,13 @@ export function ProductSearch({
     setError(false);
 
     const timeout = window.setTimeout(() => {
-      void supabase
+      void Promise.resolve(supabase
         .from("products")
         .select("id,name,price,old_price,images,badge")
         .eq("is_active", true)
         .ilike("name", `%${term}%`)
         .order("sales_count", { ascending: false })
-        .limit(7)
+        .limit(7))
         .then(({ data, error: queryError }) => {
           if (cancelled) return;
           if (queryError) throw queryError;

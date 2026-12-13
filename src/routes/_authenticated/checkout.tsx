@@ -20,8 +20,9 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { SiteHeader } from "@/components/site-header";
-import { BottomNav } from "@/components/bottom-nav";
+import { BrandLogo } from "@/components/brand-logo";
+import { Button } from "@/components/ui/button";
+
 import { LocationPicker, type LocationDetails } from "@/components/location-picker";
 import { FormField, areaCls, fieldCls } from "@/components/form-ui";
 import { useAuth } from "@/lib/auth-context";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
   component: CheckoutPage,
 });
 
-type Stage = 1 | 2 | 3;
+type Stage = 1 | 2;
 
 type AddressRow = {
   id: string;
@@ -263,10 +264,6 @@ function CheckoutPage() {
       setStage(1);
       return;
     }
-    if (next >= 3 && !validatePayment()) {
-      setStage(2);
-      return;
-    }
     setStage(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -473,7 +470,7 @@ function CheckoutPage() {
   if (!items.length && !success) {
     return (
       <div dir="rtl" className="min-h-screen bg-[#FAF9F6] pb-28">
-        <SiteHeader />
+        <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" className="flex items-center gap-2 text-sm font-bold text-foreground"><BrandLogo size={32} priority />شهارة</Link><span className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4" />إتمام الطلب الآمن</span></div></header>
         <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4">
           <section className="w-full rounded-3xl border border-[#0E4D64]/10 bg-white p-8 text-center shadow-lg">
             <ShoppingBag className="mx-auto h-12 w-12 text-[#0E4D64]" />
@@ -489,7 +486,7 @@ function CheckoutPage() {
             </Link>
           </section>
         </main>
-        <BottomNav />
+        
       </div>
     );
   }
@@ -497,12 +494,11 @@ function CheckoutPage() {
   const steps = [
     { id: 1 as Stage, title: "بيانات التوصيل", icon: MapPin },
     { id: 2 as Stage, title: "طريقة الدفع", icon: CreditCard },
-    { id: 3 as Stage, title: "مراجعة الطلب", icon: Check },
   ];
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#FAF9F6] pb-28 text-slate-900">
-      <SiteHeader />
+      <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" className="flex items-center gap-2 text-sm font-bold text-foreground"><BrandLogo size={32} priority />شهارة</Link><span className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4" />إتمام الطلب الآمن</span></div></header>
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
         <div className="mb-6">
           <Link
@@ -520,12 +516,12 @@ function CheckoutPage() {
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-3">
           {steps.map(({ id, title, icon: Icon }) => {
             const active = stage === id;
             const done = stage > id;
             return (
-              <button
+              <Button variant="ghost"
                 key={id}
                 type="button"
                 disabled={busy}
@@ -549,13 +545,13 @@ function CheckoutPage() {
                     <span className="block truncate text-xs font-black sm:text-sm">{title}</span>
                   </span>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
 
-        <form onSubmit={submit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0">
+        <form noValidate onSubmit={submit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-5">
             {stage === 1 ? (
               <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                 <header className="bg-[#0E4D64] px-5 py-5 text-white sm:px-6">
@@ -654,9 +650,9 @@ function CheckoutPage() {
                         <p className="text-sm font-black">موقع التوصيل على الخريطة</p>
                         <p className="mt-1 text-xs leading-5 text-slate-500">يساعد تحديد الموقع المندوب على الوصول إليك.</p>
                       </div>
-                      <button type="button" disabled={busy} onClick={() => setShowMap((value) => !value)} className="min-h-10 rounded-xl bg-[#0E4D64] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">
+                      <Button variant="ghost" type="button" disabled={busy} onClick={() => setShowMap((value) => !value)} className="min-h-10 rounded-xl bg-[#0E4D64] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">
                         {showMap ? "إخفاء الخريطة" : "تحديد الموقع"}
-                      </button>
+                      </Button>
                     </div>
                     {showMap ? (
                       <div className="mt-4">
@@ -675,9 +671,9 @@ function CheckoutPage() {
                     حفظ العنوان أو تحديثه لاستخدامه في المرات القادمة
                   </label>
 
-                  <button type="button" onClick={() => goStage(2)} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:opacity-60">
+                  <Button variant="ghost" type="button" onClick={() => goStage(2)} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:opacity-60">
                     المتابعة إلى الدفع <ChevronLeft className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
               </section>
             ) : null}
@@ -771,19 +767,11 @@ function CheckoutPage() {
                     </div>
                   ) : null}
 
-                  <div className="flex gap-2 pt-2">
-                    <button type="button" onClick={() => setStage(1)} disabled={busy} className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:opacity-60">
-                      <ChevronRight className="h-4 w-4" /> السابق
-                    </button>
-                    <button type="button" onClick={() => goStage(3)} disabled={busy} className="flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-2 text-sm font-black text-white disabled:opacity-60">
-                      مراجعة الطلب <ChevronLeft className="h-4 w-4" />
-                    </button>
-                  </div>
                 </div>
               </section>
             ) : null}
 
-            {stage === 3 ? (
+            {stage === 2 ? (
               <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                 <header className="bg-[#0E4D64] px-5 py-5 text-white sm:px-6">
                   <div className="flex items-center gap-3">
@@ -842,11 +830,11 @@ function CheckoutPage() {
                   ) : null}
 
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setStage(2)} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:opacity-60">السابق</button>
-                    <button type="submit" disabled={busy || !selected || loadingMethods || methods.length === 0} className="flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
+                    <Button variant="ghost" type="button" onClick={() => setStage(1)} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:opacity-60">السابق</Button>
+                    <Button variant="ghost" type="submit" disabled={busy || !selected || loadingMethods || methods.length === 0} className="flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
                       <LockKeyhole className="h-4 w-4" />
-                      {busy ? "جارٍ تأكيد الطلب..." : "تأكيد الطلب بأمان"}
-                    </button>
+                      {busy ? "جارٍ تأكيد الطلب..." : "تأكيد الطلب الآن"}
+                    </Button>
                   </div>
                 </div>
               </section>
@@ -902,7 +890,7 @@ function CheckoutPage() {
             {locationPopup.accuracy ? <p>دقة GPS ±{Math.round(locationPopup.accuracy)} متر</p> : null}
             <p>{locationPopup.address || "تم تحديد الإحداثيات بنجاح."}</p>
           </div>
-          <button type="button" onClick={() => setLocationPopup(null)} className="mt-5 min-h-11 w-full rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white">متابعة</button>
+          <Button variant="ghost" type="button" onClick={() => setLocationPopup(null)} className="mt-5 min-h-11 w-full rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white">متابعة</Button>
         </Modal>
       ) : null}
 
@@ -933,7 +921,7 @@ function CheckoutPage() {
         </Modal>
       ) : null}
 
-      <BottomNav />
+      
     </div>
   );
 }
@@ -960,7 +948,7 @@ function Modal({ children, onClose }: { children: ReactNode; onClose: () => void
   return (
     <div className="fixed inset-0 z-[22000] grid place-items-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm" role="presentation">
       <section role="dialog" aria-modal="true" className="relative my-auto w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
-        <button type="button" aria-label="إغلاق" onClick={onClose} className="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-xl text-xl text-slate-500 hover:bg-slate-100">×</button>
+        <Button variant="ghost" type="button" aria-label="إغلاق" onClick={onClose} className="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-xl text-xl text-slate-500 hover:bg-slate-100">×</Button>
         {children}
       </section>
     </div>

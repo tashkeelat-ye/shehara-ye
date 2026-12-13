@@ -18,9 +18,12 @@ import { ProductCard, ProductCardSkeleton } from "@/components/product-card";
 import { fetchCategories, fetchProducts, type Category, type Product } from "@/lib/db";
 import { supabase } from "@/integrations/supabase/client";
 
+type ProductSearchParams = { q?: string; brand?: string };
+
 export const Route = createFileRoute("/products")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === "string" ? search.q : "",
+  validateSearch: (search: Record<string, unknown>): ProductSearchParams => ({
+    ...(typeof search.q === "string" && search.q.trim() ? { q: search.q.trim() } : {}),
+    ...(typeof search.brand === "string" && search.brand.trim() ? { brand: search.brand.trim() } : {}),
   }),
   head: () => ({
     meta: [
@@ -33,16 +36,20 @@ export const Route = createFileRoute("/products")({
 
 const PRODUCT_COLUMNS = "id,category_id,vendor_id,name,description,price,old_price,rating,reviews_count,sales_count,city,images,sizes,colors,badge,is_local,is_active,is_featured,featured_sort,total_stock,stock_left,low_stock_threshold,created_at";
 
-async function searchProducts(term: string): Promise<Product[]> {
+async function searchProducts(term: string, brand?: string): Promise<Product[]> {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("products")
       .select(PRODUCT_COLUMNS)
       .eq("is_active", true)
       .ilike("name", `%${term.trim()}%`)
       .order("sales_count", { ascending: false })
-      .limit(48)
-      .returns<Product[]>();
+      .limit(48);
+    if (brand) {
+      const { data: brandRow } = await supabase.from("brands").select("id").eq("slug", brand).maybeSingle();
+      query = query.eq("brand_id", brandRow?.id ?? brand);
+    }
+    const { data, error } = await query.returns<Product[]>();
     if (error) throw error;
     return (data ?? []).map((p) => ({
       ...p,
@@ -122,8 +129,8 @@ function SearchField({ value, onChange, onSubmit, onClear, placeholder, id }: {
 
 function ProductsPage() {
   const navigate = useNavigate();
-  const { q } = Route.useSearch();
-  const term = q.trim();
+  const { q, brand } = Route.useSearch();
+  const term = q?.trim() ?? "";
   const [categoryQuery, setCategoryQuery] = useState("");
   const [searchInput, setSearchInput] = useState(term);
   useEffect(() => setSearchInput(term), [term]);
@@ -138,8 +145,8 @@ function ProductsPage() {
     return needle ? categories.filter((c) => (c.name || "").toLocaleLowerCase("ar").includes(needle) || (c.slug || "").toLocaleLowerCase("ar").includes(needle)) : categories;
   }, [categories, categoryQuery]);
   const productsQuery = useQuery({
-    queryKey: ["products", "search-results", term], queryFn: () => searchProducts(term),
-    enabled: Boolean(term), staleTime: 120_000, gcTime: 900_000,
+    queryKey: ["products", "search-results", term, brand], queryFn: () => searchProducts(term, brand),
+    enabled: Boolean(term || brand), staleTime: 120_000, gcTime: 900_000,
   });
   const products = productsQuery.data ?? [];
 
@@ -160,7 +167,7 @@ function ProductsPage() {
     <div dir="rtl" className="min-h-screen overflow-x-clip bg-[#F6F2EE] pb-28 text-foreground dark:bg-[#071B24] md:pb-10">
       <SiteHeader />
       <main className="mx-auto w-full max-w-7xl">
-        {term ? (
+        {term || brand ? (
           <>
             <section className="px-3 pb-4 pt-4 sm:px-5 sm:pt-6">
               <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0A2A38] via-[#0E4D64] to-[#155C70] px-5 py-7 shadow-[0_25px_60px_-40px_rgba(14,77,100,.8)] sm:px-8 sm:py-9">
