@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
 
 type ProductImageProps = {
@@ -16,6 +16,8 @@ export const ProductImage = memo(function ProductImage({
 }: ProductImageProps) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => { setLoaded(false); setFailed(false); }, [src]);
 
   const hasSource =
     typeof src === "string" &&
@@ -48,7 +50,7 @@ export const ProductImage = memo(function ProductImage({
           ===================================================== */}
       {hasSource && !failed ? (
         <img
-          src={/^\/products\/[\w-]+\.jpe?g$/.test(src) ? src.replace(/\.jpe?g$/, ".webp") : src}
+          src={src}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"

@@ -177,7 +177,7 @@ export const ProductCard = memo(
         >
           <div
             className="
-              relative aspect-[0.94]
+              relative aspect-square
               overflow-hidden
               bg-[#F5F7F7]
               dark:bg-[#103847]
@@ -514,7 +514,7 @@ export function ProductCardSkeleton() {
     >
       <div
         className="
-          aspect-[0.94] w-full
+          aspect-square w-full
           animate-pulse bg-muted
         "
       />

@@ -34,7 +34,9 @@ export function PermissionPrompt({ enabled = true }: PermissionPromptProps) {
     if (!enabled) return;
     if (typeof window === "undefined") return;
     if (window.self !== window.top) return;
-    if (localStorage.getItem(KEY)) return;
+    try { if (localStorage.getItem(KEY)) return; } catch { return; }
+    // Ask in context, never interrupt the first visit or authentication.
+    if (!window.location.pathname.startsWith("/account")) return;
 
     setNotificationState(getNotificationState());
     setLocationState(getLocationState());
@@ -51,7 +53,7 @@ export function PermissionPrompt({ enabled = true }: PermissionPromptProps) {
   );
 
   function dismiss() {
-    localStorage.setItem(KEY, "dismissed");
+    try { localStorage.setItem(KEY, "dismissed"); } catch { /* Still dismiss. */ }
     setShow(false);
   }
 

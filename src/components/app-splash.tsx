@@ -25,7 +25,7 @@ const LEGACY_STORAGE_PATH =
 
 export function AppSplash({
   onFinished,
-  duration = 2400,
+  duration = 900,
 }: AppSplashProps) {
   const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
@@ -60,11 +60,20 @@ export function AppSplash({
   }, [branding.splash_logo_url, branding.header_logo_url]);
 
   useEffect(() => {
-    const safeDuration = Math.max(duration, 1400);
+    const key = "shehara:splash-shown";
+    try {
+      if (sessionStorage.getItem(key)) {
+        setVisible(false);
+        onFinished?.();
+        return;
+      }
+      sessionStorage.setItem(key, "true");
+    } catch { /* Storage can be unavailable in private browsing. */ }
+    const safeDuration = Math.max(duration, 600);
 
     const leaveTimer = window.setTimeout(
       () => setLeaving(true),
-      Math.max(safeDuration - 520, 700),
+      Math.max(safeDuration - 250, 200),
     );
 
     const finishTimer = window.setTimeout(() => {
@@ -87,33 +96,11 @@ export function AppSplash({
       className={[
         "fixed inset-0 z-[12000] overflow-hidden",
         "flex items-center justify-center",
-        "bg-[var(--background)]",
+        "bg-primary",
         "transition-opacity duration-500 ease-out",
         leaving ? "opacity-0" : "opacity-100",
       ].join(" ")}
     >
-      <img
-        src={branding.splash_background_url}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover object-center"
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[var(--primary)]/35"
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[var(--primary)]/25 via-transparent to-[var(--primary)]/70"
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent-solid)]/10 blur-[80px]"
-      />
-
       <div
         className={[
           "relative z-10 flex w-full max-w-sm flex-col items-center px-8 text-center",

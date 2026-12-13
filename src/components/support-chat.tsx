@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bot, Headphones, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
@@ -18,8 +18,11 @@ const WELCOME =
   "مرحبًا بك في شهارة 👋 أنا مساعدك الذكي، اسألني عن أي منتج أو طريقة دفع أو التوصيل.";
 
 export function SupportChat() {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"ai" | "human">("ai");
+
+  if (pathname === "/auth" || pathname === "/checkout" || pathname.startsWith("/admin") || pathname.startsWith("/courier") || pathname.startsWith("/merchant")) return null;
 
   return (
     <>
@@ -27,13 +30,13 @@ export function SupportChat() {
         type="button"
         aria-label="المساعدة والدعم"
         onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] end-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-brand md:bottom-6"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] end-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-brand md:bottom-6"
       >
         <MessageCircle className="h-5 w-5" />
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[65] flex items-end justify-center sm:items-center">
+        <div className="fixed inset-0 z-[1100] flex items-end justify-center sm:items-center">
           <button
             type="button"
             aria-label="إغلاق"

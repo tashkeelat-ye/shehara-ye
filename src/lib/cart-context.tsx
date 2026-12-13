@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchProductsByIds, type Product } from "@/lib/db";
 import { useAuth } from "@/lib/auth-context";
 
-const STORAGE_KEY = "shehara_cart_v1";
+import { GUEST_CART_KEY, cartStorageKey, clampCartQuantity } from "@/lib/cart-storage";
 
 // Cart writes go straight to cart_items (owner RLS policy).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,10 +80,10 @@ function lineKey(productId: string, size: string | null, color: string | null) {
   return `${productId}|${size ?? ""}|${color ?? ""}`;
 }
 
-function readLocal(): CartLine[] {
+function readLocal(storageKey = GUEST_CART_KEY): CartLine[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((line) =>
@@ -101,17 +101,17 @@ function readLocal(): CartLine[] {
   }
 }
 
-function writeLocal(lines: CartLine[]) {
+function writeLocal(lines: CartLine[], storageKey = GUEST_CART_KEY) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    window.localStorage.setItem(storageKey, JSON.stringify(lines));
   } catch (error) {
     console.error("[Cart] localStorage write failed:", error);
   }
 }
 
 function clampQuantity(quantity: number) {
-  return Math.max(1, Math.min(MAX_QUANTITY, Math.floor(quantity)));
+  return clampCartQuantity(quantity);
 }
 
 function throwIfCartWriteFailed(result: { error: unknown }) {
@@ -125,6 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const mergedFor = useRef<string | null>(null);
+  const storageKey = cartStorageKey(user?.id ?? null);
 
   const hydrateProducts = useCallback(async (current: CartLine[]) => {
     const ids = Array.from(new Set(current.map((line) => line.product_id)));
@@ -160,22 +161,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (user && navigator.onLine) {
         const next = await loadDbCart(user.id);
         setLines(next);
-        writeLocal(next);
+        writeLocal(next, storageKey);
         await hydrateProducts(next);
       } else {
-        const local = readLocal();
+        const local = readLocal(storageKey);
         setLines(local);
         await hydrateProducts(local);
       }
     } catch (error) {
       console.warn("[Cart] cloud refresh failed; using local cart:", error);
-      const local = readLocal();
+      const local = readLocal(storageKey);
       setLines(local);
       await hydrateProducts(local);
     } finally {
       setLoading(false);
     }
-  }, [user, loadDbCart, hydrateProducts]);
+  }, [user, storageKey, loadDbCart, hydrateProducts]);
 
   useEffect(() => {
     let cancelled = false;
@@ -196,6 +197,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (local.length > 0) {
         try {
           for (const line of local) {
+            if (cancelled) return;
             const result = await cartRpc("cart_add_item_atomic", {
               p_product_id: line.product_id,
               p_quantity: clampQuantity(line.quantity),
@@ -203,6 +205,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
               p_color: line.color,
             });
             throwIfCartWriteFailed(result);
+            // Checkpoint each successful line so a later retry cannot add it twice.
+            writeLocal(readLocal().filter((pendingLine) => pendingLine.id !== line.id));
           }
           // Clear the guest cart only after every cloud write reports success.
           writeLocal([]);
@@ -221,6 +225,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback<CartContextValue["addItem"]>(
     async ({ productId, quantity = 1, size = null, color = null, openDrawer = false }) => {
+      if (user && !navigator.onLine) throw new Error("اتصل بالإنترنت لحفظ تغييرات السلة.");
       if (openDrawer) setDrawerOpen(true);
       const safeQuantity = clampQuantity(quantity);
       const key = lineKey(productId, size, color);
@@ -229,7 +234,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const index = previous.findIndex((line) => lineKey(line.product_id, line.size, line.color) === key);
         if (index >= 0) {
           const next = [...previous];
-          next[index] = { ...next[index]!, quantity: clampQuantity(next[index]!.quantity + safeQuantity) };
+          const current = next[index];
+          if (current) next[index] = { ...current, quantity: clampQuantity(current.quantity + safeQuantity) };
           return next;
         }
         return [...previous, { id: key, product_id: productId, quantity: safeQuantity, size, color }];
@@ -269,6 +275,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateQuantity = useCallback<CartContextValue["updateQuantity"]>(
     async (lineId, quantity) => {
+      if (user && !navigator.onLine) throw new Error("اتصل بالإنترنت لحفظ تغييرات السلة.");
       if (quantity < 1) {
         await removeItem(lineId);
         return;
@@ -297,6 +304,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeItem = useCallback<CartContextValue["removeItem"]>(
     async (lineId) => {
+      if (user && !navigator.onLine) throw new Error("اتصل بالإنترنت لحفظ تغييرات السلة.");
       setLines((previous) => previous.filter((line) => line.id !== lineId));
       if (user && navigator.onLine) {
         try {
@@ -318,8 +326,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async () => {
+    if (user && !navigator.onLine) throw new Error("اتصل بالإنترنت لحفظ تغييرات السلة.");
     setLines([]);
-    writeLocal([]);
+    writeLocal([], storageKey);
     if (user && navigator.onLine) {
       try {
         const result = await cartRpc("cart_clear");
@@ -333,7 +342,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     setProducts({});
-  }, [user, refresh]);
+  }, [user, storageKey, refresh]);
 
   const getItemQuantity = useCallback((productId: string, size: string | null = null, color: string | null = null) => {
     const key = lineKey(productId, size, color);

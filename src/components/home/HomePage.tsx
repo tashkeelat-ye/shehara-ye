@@ -50,20 +50,8 @@ function SectionSurface({
   className?: string;
 }) {
   return (
-    <section
-      className={`
-        relative min-w-0 overflow-hidden rounded-3xl
-        border border-[#0E4D64]/[0.08] bg-white
-        shadow-[0_14px_42px_-32px_rgba(14,77,100,0.48)]
-        dark:border-white/[0.07] dark:bg-[#0A2A38]
-        ${className}
-      `}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -end-16 -top-16 h-36 w-36 rounded-full bg-[#D65A31]/[0.045] blur-3xl"
-      />
-      <div className="relative z-10">{children}</div>
+    <section className={`relative min-w-0 border-b border-border/60 ${className}`}>
+      {children}
     </section>
   );
 }
@@ -296,30 +284,6 @@ function ProductRail({
   );
 }
 
-function ServiceHighlights() {
-  const items = [
-    { title: "خيارات متنوعة", description: "أقسام ومنتجات متعددة", icon: PackageSearch },
-    { title: "تجربة تسوق أسهل", description: "تصفح واضح من هاتفك", icon: Sparkles },
-    { title: "تجار ومنتجات محلية", description: "اكتشف المنتجات اليمنية", icon: Grid2X2 },
-  ];
-
-  return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="مميزات شهارة">
-      {items.map(({ title, description, icon: Icon }) => (
-        <div key={title} className="min-w-0 rounded-2xl border border-[#0E4D64]/[0.07] bg-white/85 px-2 py-3 text-center dark:border-white/[0.07] dark:bg-[#0A2A38]/80 sm:flex sm:items-center sm:gap-3 sm:px-4 sm:text-start">
-          <span className="mx-auto grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0E4D64]/[0.08] text-[#0E4D64] dark:bg-white/[0.06] dark:text-[#E98261] sm:mx-0">
-            <Icon className="h-4.5 w-4.5" />
-          </span>
-          <div className="min-w-0">
-            <p className="mt-2 truncate text-[10px] font-black text-foreground sm:mt-0 sm:text-xs">{title}</p>
-            <p className="mt-1 line-clamp-2 text-[9px] leading-4 text-muted-foreground">{description}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function HomePage() {
   const { data: bestProducts = [], isLoading: bestProductsLoading } = useQuery({
     queryKey: ["products", "best", 24],
@@ -375,7 +339,6 @@ export function HomePage() {
       { key: "stories", fallbackOrder: 20, content: <StoriesCategories /> },
       { key: "categories", fallbackOrder: 30, content: <CategoryShowcase categories={categories} loading={categoriesLoading} /> },
       { key: "popular_categories", fallbackOrder: 40, content: <PopularCategories categories={categories} products={bestProducts} /> },
-      { key: "features", fallbackOrder: 45, content: <ServiceHighlights /> },
       { key: "flash_sale", fallbackOrder: 50, content: <SectionSurface><FlashSaleSection /></SectionSurface> },
       { key: "offers", fallbackOrder: 60, content: <SectionSurface><OffersSection /></SectionSurface> },
       { key: "banners", fallbackOrder: 70, content: <SectionSurface className="border-[#D65A31]/15 bg-[#0E4D64] p-1"><div className="overflow-hidden rounded-[1.4rem]"><BannerCarousel4to1 /></div></SectionSurface> },
@@ -413,10 +376,10 @@ export function HomePage() {
   ]);
 
   return (
-    <div dir="rtl" className="min-h-screen overflow-x-clip bg-[#F6F2EE] text-foreground dark:bg-[#071B24]">
+    <div dir="rtl" className="min-h-screen overflow-x-clip bg-background text-foreground">
       <div className="relative z-10">
         <SiteHeader />
-        <main className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-3 pb-28 pt-2 sm:gap-5 sm:px-4 sm:pt-3 lg:px-5">
+        <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-3 pb-28 pt-2 sm:gap-8 sm:px-4 sm:pt-3 lg:px-5">
           {orderedSections.map((section) => (
             <div key={section.key} className="w-full min-w-0">
               {section.content}

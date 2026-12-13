@@ -15,20 +15,20 @@
   color-scheme: light;
 
   /* Brand palette */
-  --brand-primary: #013d52;
-  --brand-primary-deep: #012b3b;
-  --brand-accent: #f74d06;
-  --brand-accent-deep: #b83700;
+  --brand-primary: #0e4d64;
+  --brand-primary-deep: #071b24;
+  --brand-accent: #d65a31;
+  --brand-accent-deep: #b74624;
 
   /* Backward-compatible names used by existing components */
-  --brand-burgundy: #013d52 !important;
-  --brand-burgundy-deep: #012b3b !important;
+  --brand-burgundy: #0e4d64 !important;
+  --brand-burgundy-deep: #071b24 !important;
   --brand-burgundy-soft: #0e5a75 !important;
   --brand-burgundy-light: #26718a !important;
 
-  --brand-gold: #f74d06 !important;
-  --brand-gold-deep: #b83700 !important;
-  --brand-gold-soft: #ff7944 !important;
+  --brand-gold: #d65a31 !important;
+  --brand-gold-deep: #b74624 !important;
+  --brand-gold-soft: #e98261 !important;
   --brand-gold-pale: #ffe9df !important;
 
   --brand-cream: #ffffff !important;
@@ -45,44 +45,44 @@
   --popover: #ffffff !important;
   --popover-foreground: #0a1f29 !important;
 
-  --primary: #013d52 !important;
+  --primary: #0e4d64 !important;
   --primary-foreground: #ffffff !important;
 
   --secondary: #e3edf1 !important;
-  --secondary-foreground: #013d52 !important;
+  --secondary-foreground: #0e4d64 !important;
 
   --muted: #eaf0f3 !important;
   --muted-foreground: #4a6876 !important;
 
   --accent: #ffe9df !important;
-  --accent-foreground: #b83700 !important;
+  --accent-foreground: #b74624 !important;
 
   --destructive: #b42318 !important;
   --destructive-foreground: #ffffff !important;
 
   --border: #e3edf1 !important;
   --input: #d4e1e7 !important;
-  --ring: #f74d06 !important;
+  --ring: #d65a31 !important;
 
   /* Charts */
-  --chart-1: #013d52 !important;
-  --chart-2: #f74d06 !important;
+  --chart-1: #0e4d64 !important;
+  --chart-2: #d65a31 !important;
   --chart-3: #0e5a75 !important;
-  --chart-4: #ff7944 !important;
+  --chart-4: #e98261 !important;
   --chart-5: #4a6876 !important;
 
   /* Sidebar */
   --sidebar: #ffffff !important;
   --sidebar-foreground: #0a1f29 !important;
-  --sidebar-primary: #013d52 !important;
+  --sidebar-primary: #0e4d64 !important;
   --sidebar-primary-foreground: #ffffff !important;
   --sidebar-accent: #e3edf1 !important;
-  --sidebar-accent-foreground: #013d52 !important;
+  --sidebar-accent-foreground: #0e4d64 !important;
   --sidebar-border: #e3edf1 !important;
-  --sidebar-ring: #f74d06 !important;
+  --sidebar-ring: #d65a31 !important;
 
   /* Existing solid-accent aliases */
-  --accent-solid: #f74d06 !important;
+  --accent-solid: #d65a31 !important;
   --accent-solid-foreground: #ffffff !important;
   --brand-soft: #e3edf1 !important;
 
@@ -116,13 +116,13 @@
 .dark {
   color-scheme: dark;
 
-  --background: #012b3b !important;
+  --background: #071b24 !important;
   --foreground: #ffffff !important;
 
-  --card: #013d52 !important;
+  --card: #0e4d64 !important;
   --card-foreground: #ffffff !important;
 
-  --popover: #013d52 !important;
+  --popover: #0e4d64 !important;
   --popover-foreground: #ffffff !important;
 
   --primary: #0e5a75 !important;
@@ -142,30 +142,30 @@
 
   --border: #0e5a75 !important;
   --input: #20586b !important;
-  --ring: #f74d06 !important;
+  --ring: #d65a31 !important;
 
   --chart-1: #0e5a75 !important;
-  --chart-2: #f74d06 !important;
+  --chart-2: #d65a31 !important;
   --chart-3: #63a9c0 !important;
   --chart-4: #ff9b73 !important;
   --chart-5: #a9c2cc !important;
 
-  --sidebar: #013d52 !important;
+  --sidebar: #0e4d64 !important;
   --sidebar-foreground: #ffffff !important;
   --sidebar-primary: #0e5a75 !important;
   --sidebar-primary-foreground: #ffffff !important;
   --sidebar-accent: #0e4b61 !important;
   --sidebar-accent-foreground: #ffffff !important;
   --sidebar-border: #0e5a75 !important;
-  --sidebar-ring: #f74d06 !important;
+  --sidebar-ring: #d65a31 !important;
 
-  --accent-solid: #f74d06 !important;
+  --accent-solid: #d65a31 !important;
   --accent-solid-foreground: #ffffff !important;
   --brand-soft: #0e4b61 !important;
 
   --brand-primary: #0e5a75;
-  --brand-primary-deep: #012b3b;
-  --brand-accent: #f74d06;
+  --brand-primary-deep: #071b24;
+  --brand-accent: #d65a31;
   --brand-accent-deep: #ff9b73;
 
   --shehara-shadow-soft:
@@ -180,10 +180,10 @@
    ========================================================= */
 
 .shehara-app {
-  --brand-primary: #013d52;
-  --brand-primary-deep: #012b3b;
-  --brand-accent: #f74d06;
-  --brand-accent-deep: #b83700;
+  --brand-primary: #0e4d64;
+  --brand-primary-deep: #071b24;
+  --brand-accent: #d65a31;
+  --brand-accent-deep: #b74624;
 
   color-scheme: light;
 }
@@ -208,7 +208,7 @@
 .shehara-app h4,
 .shehara-app h5,
 .shehara-app h6 {
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 /* =========================================================
@@ -216,7 +216,7 @@
    ========================================================= */
 
 :focus-visible {
-  outline: 3px solid #f74d06 !important;
+  outline: 3px solid #d65a31 !important;
   outline-offset: 3px;
 }
 
@@ -225,7 +225,7 @@
 .shehara-app input:focus-visible,
 .shehara-app textarea:focus-visible,
 .shehara-app select:focus-visible {
-  outline: 3px solid #f74d06 !important;
+  outline: 3px solid #d65a31 !important;
   outline-offset: 3px;
 }
 
@@ -249,11 +249,11 @@
    ========================================================= */
 
 .shehara-app [class*="bg-[#4A1525]"] {
-  background-color: #013d52 !important;
+  background-color: #0e4d64 !important;
 }
 
 .shehara-app [class*="bg-[#35101C]"] {
-  background-color: #012b3b !important;
+  background-color: #071b24 !important;
 }
 
 .shehara-app [class*="bg-[#6A263A]"] {
@@ -261,15 +261,15 @@
 }
 
 .shehara-app [class*="text-[#4A1525]"] {
-  color: #013d52 !important;
+  color: #0e4d64 !important;
 }
 
 .shehara-app [class*="text-[#35101C]"] {
-  color: #012b3b !important;
+  color: #071b24 !important;
 }
 
 .shehara-app [class*="text-[#E0B85C]"] {
-  color: #b83700 !important;
+  color: #b74624 !important;
 }
 
 .shehara-app [class*="border-[#E0B85C]"] {
@@ -289,13 +289,13 @@ html {
 }
 
 body {
-  background-color: #f3f6f8;
-  color: #0a1f29;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 .dark body {
-  background-color: #012b3b;
-  color: #ffffff;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* =========================================================
@@ -324,3 +324,9 @@ body::-webkit-scrollbar-thumb:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared readable typography, including old pages during incremental migration. */
+.shehara-app { font-size: 14px; line-height: 1.6; }
+.shehara-app :is(h1,h2,h3,h4,h5,h6) { letter-spacing: 0; }
+.shehara-app :is(.text-\[9px\],.text-\[10px\]) { font-size: 12px; }
+.shehara-app .text-\[11px\] { font-size: 12px; }

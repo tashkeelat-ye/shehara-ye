@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep guest-cart persistence separate from per-user cloud snapshots; otherwise sign-in merges duplicate purchases and expose another account's cart.
+- Use the shared semantic palette and stable mobile navigation cells; global link overlays must never intercept sibling actions.
+- Show startup decoration once per browser session and ask permissions only in account context; shopping and checkout must remain uninterrupted.
