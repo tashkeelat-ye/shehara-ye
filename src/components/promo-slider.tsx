@@ -76,7 +76,9 @@ export function PromoSlider() {
   });
 
   const [index, setIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(true);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  useEffect(() => { setIsPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const [progressKey, setProgressKey] = useState(0);
   const startX = useRef<number | null>(null);
 
@@ -92,7 +94,7 @@ export function PromoSlider() {
   }, [banners.length]);
 
   useEffect(() => {
-    if (banners.length < 2 || isPaused) {
+    if (banners.length < 2 || isPaused || hoverPaused) {
       return;
     }
 
@@ -102,7 +104,7 @@ export function PromoSlider() {
     }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [banners.length, index, isPaused, progressKey]);
+  }, [banners.length, index, isPaused, hoverPaused, progressKey]);
 
   function go(delta: number) {
     if (banners.length < 2) {
@@ -114,18 +116,20 @@ export function PromoSlider() {
         (current + delta + banners.length) % banners.length,
     );
     setProgressKey((current) => current + 1);
+    setIsPaused(true);
   }
 
   function selectBanner(nextIndex: number) {
     setIndex(nextIndex);
     setProgressKey((current) => current + 1);
+    setIsPaused(true);
   }
 
   function handlePointerDown(
     event: PointerEvent<HTMLDivElement>,
   ) {
     startX.current = event.clientX;
-    setIsPaused(true);
+    setHoverPaused(true);
   }
 
   function handlePointerUp(
@@ -134,7 +138,7 @@ export function PromoSlider() {
     const from = startX.current;
 
     startX.current = null;
-    setIsPaused(false);
+    setHoverPaused(false);
 
     if (from === null || banners.length < 2) {
       return;
@@ -151,7 +155,7 @@ export function PromoSlider() {
 
   function handlePointerCancel() {
     startX.current = null;
-    setIsPaused(false);
+    setHoverPaused(false);
   }
 
   if (isLoading) {
@@ -175,8 +179,8 @@ export function PromoSlider() {
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onMouseEnter={() => setHoverPaused(true)}
+        onMouseLeave={() => setHoverPaused(false)}
       >
         <div className="relative overflow-hidden rounded-2xl border border-[var(--brand-gold)]/20 bg-[var(--brand-burgundy)] shadow-[0_12px_32px_-25px_rgba(7,27,36,0.55)] sm:rounded-3xl">
           {banners.map((banner, i) => {
@@ -258,7 +262,7 @@ export function PromoSlider() {
                 onClick={() =>
                   setIsPaused((value) => !value)
                 }
-                className="absolute bottom-3 end-3 z-30 hidden h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#071B24]/50 text-white backdrop-blur-md transition hover:bg-[#071B24]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)] sm:flex"
+                className="absolute bottom-3 end-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#071B24]/50 text-white backdrop-blur-md transition hover:bg-[#071B24]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)] sm:flex"
               >
                 {isPaused ? (
                   <Play className="h-3.5 w-3.5" />
@@ -275,7 +279,7 @@ export function PromoSlider() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-0.5 origin-right bg-[var(--brand-gold)]"
               style={{
-                animation: isPaused
+                animation: isPaused || hoverPaused
                   ? "none"
                   : "shehara-banner-progress 5s linear forwards",
               }}

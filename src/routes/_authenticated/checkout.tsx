@@ -1,3 +1,4 @@
+import { buildHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -34,15 +35,7 @@ import { uploadReceipt } from "@/lib/media";
 import { normalizeYemeniPhone, isValidYemeniPhone } from "@/lib/phone";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
-  head: () => ({
-    meta: [
-      { title: "إتمام الطلب | شهارة" },
-      {
-        name: "description",
-        content: "أكمل بيانات التوصيل والدفع ثم راجع طلبك قبل تأكيد الطلب.",
-      },
-    ],
-  }),
+  head: () => buildHead({ path: "/checkout", title: "إتمام الطلب | شهارة", description: "أكمل بيانات الاستلام ثم اختر طريقة الدفع وراجع طلبك قبل التأكيد." }),
   component: CheckoutPage,
 });
 
@@ -469,18 +462,18 @@ function CheckoutPage() {
 
   if (!items.length && !success) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#FAF9F6] pb-28">
+      <div dir="rtl" className="min-h-screen bg-background pb-28">
         <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" className="flex items-center gap-2 text-sm font-bold text-foreground"><BrandLogo size={32} priority />شهارة</Link><span className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4" />إتمام الطلب الآمن</span></div></header>
         <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4">
-          <section className="w-full rounded-3xl border border-[#0E4D64]/10 bg-white p-8 text-center shadow-lg">
-            <ShoppingBag className="mx-auto h-12 w-12 text-[#0E4D64]" />
-            <h1 className="mt-5 text-xl font-black text-slate-900">سلة التسوق فارغة</h1>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+          <section className="w-full rounded-3xl border border-primary/10 bg-card p-8 text-center shadow-lg">
+            <ShoppingBag className="mx-auto h-12 w-12 text-foreground" />
+            <h1 className="mt-5 text-xl font-black text-foreground">سلة التسوق فارغة</h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               أضف المنتجات إلى السلة أولاً، ثم عد لإتمام الطلب.
             </p>
             <Link
               to="/products"
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0E4D64] px-6 py-3 text-sm font-black text-white"
+              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-primary-foreground"
             >
               تصفح المنتجات
             </Link>
@@ -497,21 +490,21 @@ function CheckoutPage() {
   ];
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#FAF9F6] pb-28 text-slate-900">
+    <div dir="rtl" className="min-h-screen bg-background pb-28 text-foreground">
       <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" className="flex items-center gap-2 text-sm font-bold text-foreground"><BrandLogo size={32} priority />شهارة</Link><span className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4" />إتمام الطلب الآمن</span></div></header>
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
         <div className="mb-6">
           <Link
             to="/products"
-            className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-500 hover:text-[#0E4D64]"
+            className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground"
           >
             <ArrowRight className="h-4 w-4" />
             العودة للتسوق
           </Link>
-          <h1 className="text-2xl font-black tracking-tight text-[#0E4D64] sm:text-3xl">
+          <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
             إتمام الطلب
           </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             أدخل بيانات التوصيل، اختر طريقة الدفع، ثم راجع تفاصيل الطلب قبل التأكيد.
           </p>
         </div>
@@ -528,14 +521,14 @@ function CheckoutPage() {
                 onClick={() => goStage(id)}
                 className={`min-w-0 rounded-2xl border p-3 text-start transition disabled:opacity-60 sm:p-4 ${
                   active
-                    ? "border-[#0E4D64] bg-[#0E4D64] text-white shadow-md"
-                    : "border-slate-200 bg-white text-slate-600"
+                    ? "border-primary bg-primary text-primary-foreground shadow-md"
+                    : "border-border bg-card text-muted-foreground"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   <span
                     className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
-                      active ? "bg-white/10 text-[#F3A184]" : "bg-[#0E4D64]/[0.06] text-[#0E4D64]"
+                      active ? "bg-card/10 text-accent-solid" : "bg-primary/[0.06] text-foreground"
                     }`}
                   >
                     {done ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
@@ -553,13 +546,13 @@ function CheckoutPage() {
         <form noValidate onSubmit={submit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-5">
             {stage === 1 ? (
-              <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                <header className="bg-[#0E4D64] px-5 py-5 text-white sm:px-6">
+              <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                <header className="bg-primary px-5 py-5 text-primary-foreground sm:px-6">
                   <div className="flex items-center gap-3">
-                    <MapPin className="h-5 w-5 text-[#F3A184]" />
+                    <MapPin className="h-5 w-5 text-accent-solid" />
                     <div>
                       <h2 className="text-base font-black">بيانات التوصيل</h2>
-                      <p className="mt-1 text-xs leading-5 text-white/70">
+                      <p className="mt-1 text-xs leading-5 text-primary-foreground/70">
                         تأكد من صحة رقم الهاتف والعنوان لتسهيل تسليم الطلب.
                       </p>
                     </div>
@@ -575,8 +568,8 @@ function CheckoutPage() {
                           key={address.id}
                           className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${
                             addressId === address.id
-                              ? "border-[#D65A31]/50 bg-[#D65A31]/[0.05]"
-                              : "border-slate-200"
+                              ? "border-accent-solid/50 bg-accent-solid/[0.05]"
+                              : "border-border"
                           }`}
                         >
                           <input
@@ -588,16 +581,16 @@ function CheckoutPage() {
                           />
                           <span className="min-w-0">
                             <span className="block text-sm font-bold">{address.label || "عنوان محفوظ"}</span>
-                            <span className="mt-1 block break-words text-xs text-slate-500">
+                            <span className="mt-1 block break-words text-xs text-muted-foreground">
                               {address.recipient_name} — {address.phone}
                             </span>
-                            <span className="mt-1 block break-words text-xs leading-5 text-slate-500">
+                            <span className="mt-1 block break-words text-xs leading-5 text-muted-foreground">
                               {[address.city, address.district, address.details].filter(Boolean).join("، ")}
                             </span>
                           </span>
                         </label>
                       ))}
-                      <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${addressId === "new" ? "border-[#D65A31]/50 bg-[#D65A31]/[0.05]" : "border-slate-200"}`}>
+                      <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${addressId === "new" ? "border-accent-solid/50 bg-accent-solid/[0.05]" : "border-border"}`}>
                         <input
                           type="radio"
                           name="delivery-address"
@@ -625,7 +618,7 @@ function CheckoutPage() {
                             <option key={governorate} value={governorate}>{governorate}</option>
                           ))}
                         </select>
-                        <ChevronDown className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <ChevronDown className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       </div>
                     </FormField>
                     <FormField label="المديرية" required>
@@ -644,13 +637,13 @@ function CheckoutPage() {
                     </FormField>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-border bg-muted p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-black">موقع التوصيل على الخريطة</p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">يساعد تحديد الموقع المندوب على الوصول إليك.</p>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">يساعد تحديد الموقع المندوب على الوصول إليك.</p>
                       </div>
-                      <Button variant="ghost" type="button" disabled={busy} onClick={() => setShowMap((value) => !value)} className="min-h-10 rounded-xl bg-[#0E4D64] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">
+                      <Button variant="ghost" type="button" disabled={busy} onClick={() => setShowMap((value) => !value)} className="min-h-10 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-60">
                         {showMap ? "إخفاء الخريطة" : "تحديد الموقع"}
                       </Button>
                     </div>
@@ -660,18 +653,18 @@ function CheckoutPage() {
                       </div>
                     ) : null}
                     {coords ? (
-                      <p dir="ltr" className="mt-3 rounded-xl bg-white p-2 text-start text-xs font-bold text-[#0E4D64]">
+                      <p dir="ltr" className="mt-3 rounded-xl bg-card p-2 text-start text-xs font-bold text-foreground">
                         {coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}
                       </p>
                     ) : null}
                   </div>
 
-                  <label className="flex items-start gap-2 text-sm leading-6 text-slate-600">
+                  <label className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
                     <input type="checkbox" checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} className="mt-1 accent-[#D65A31]" />
                     حفظ العنوان أو تحديثه لاستخدامه في المرات القادمة
                   </label>
 
-                  <Button variant="ghost" type="button" onClick={() => goStage(2)} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:opacity-60">
+                  <Button variant="ghost" type="button" onClick={() => goStage(2)} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-solid px-4 py-3 text-sm font-black text-primary-foreground transition hover:brightness-105 disabled:opacity-60">
                     المتابعة إلى الدفع <ChevronLeft className="h-4 w-4" />
                   </Button>
                 </div>
@@ -679,20 +672,20 @@ function CheckoutPage() {
             ) : null}
 
             {stage === 2 ? (
-              <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                <header className="bg-[#0E4D64] px-5 py-5 text-white sm:px-6">
+              <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                <header className="bg-primary px-5 py-5 text-primary-foreground sm:px-6">
                   <div className="flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-[#F3A184]" />
+                    <CreditCard className="h-5 w-5 text-accent-solid" />
                     <div>
                       <h2 className="text-base font-black">طريقة الدفع</h2>
-                      <p className="mt-1 text-xs leading-5 text-white/70">اختر إحدى طرق الدفع المتاحة في المتجر.</p>
+                      <p className="mt-1 text-xs leading-5 text-primary-foreground/70">اختر إحدى طرق الدفع المتاحة في المتجر.</p>
                     </div>
                   </div>
                 </header>
 
                 <div className="space-y-4 p-4 sm:p-6">
                   {loadingMethods ? (
-                    <div role="status" className="rounded-2xl bg-slate-50 p-5 text-sm text-slate-500">جارٍ تحميل طرق الدفع...</div>
+                    <div role="status" className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">جارٍ تحميل طرق الدفع...</div>
                   ) : methodsError ? (
                     <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700">تعذر تحميل طرق الدفع. تحقق من اتصالك ثم أعد المحاولة.</div>
                   ) : methods.length === 0 ? (
@@ -702,26 +695,26 @@ function CheckoutPage() {
                       {methods.map((method: PaymentMethod) => {
                         const wallet = method.code === "wallet_balance" || method.kind === "wallet_balance";
                         return (
-                          <label key={method.id} className={`block cursor-pointer rounded-2xl border p-4 transition ${methodCode === method.code ? "border-[#D65A31]/50 bg-[#D65A31]/[0.05] ring-1 ring-[#D65A31]/20" : "border-slate-200 hover:border-slate-300"}`}>
+                          <label key={method.id} className={`block cursor-pointer rounded-2xl border p-4 transition ${methodCode === method.code ? "border-accent-solid/50 bg-accent-solid/[0.05] ring-1 ring-accent-solid/20" : "border-border hover:border-border"}`}>
                             <span className="flex items-start gap-3">
                               <input type="radio" name="payment-method" checked={methodCode === method.code} onChange={() => setMethodCode(method.code)} className="mt-1 accent-[#D65A31]" />
                               <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-2 text-sm font-black text-slate-900">
-                                  {wallet ? <Wallet className="h-4 w-4 text-[#D65A31]" /> : <CreditCard className="h-4 w-4 text-[#0E4D64]" />}
+                                <span className="flex items-center gap-2 text-sm font-black text-foreground">
+                                  {wallet ? <Wallet className="h-4 w-4 text-accent-solid" /> : <CreditCard className="h-4 w-4 text-foreground" />}
                                   {method.display_name}
                                 </span>
                                 {wallet ? (
-                                  <span className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#0E4D64]/[0.05] p-3 text-xs">
-                                    <span className="text-slate-600">رصيد المحفظة المتاح</span>
-                                    <b className="text-[#0E4D64]">{formatPrice(walletBalance)}</b>
+                                  <span className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary/[0.05] p-3 text-xs">
+                                    <span className="text-muted-foreground">رصيد المحفظة المتاح</span>
+                                    <b className="text-foreground">{formatPrice(walletBalance)}</b>
                                   </span>
                                 ) : null}
                                 {method.account_number ? (
-                                  <span dir="ltr" className="mt-3 block break-words rounded-xl bg-slate-50 p-3 text-start text-xs text-slate-700">
+                                  <span dir="ltr" className="mt-3 block break-words rounded-xl bg-muted p-3 text-start text-xs text-foreground">
                                     {method.account_number}{method.account_name ? ` — ${method.account_name}` : ""}
                                   </span>
                                 ) : null}
-                                {method.instructions ? <span className="mt-2 block whitespace-pre-wrap text-xs leading-6 text-slate-500">{method.instructions}</span> : null}
+                                {method.instructions ? <span className="mt-2 block whitespace-pre-wrap text-xs leading-6 text-muted-foreground">{method.instructions}</span> : null}
                               </span>
                             </span>
                           </label>
@@ -731,7 +724,7 @@ function CheckoutPage() {
                   )}
 
                   {needsReceipt ? (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <div className="rounded-2xl border border-border bg-muted p-4">
                       <h3 className="mb-3 text-sm font-black">بيانات التحويل والإيصال</h3>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <FormField label="اسم المحوّل">
@@ -744,8 +737,8 @@ function CheckoutPage() {
                           <input value={reference} onChange={(event) => setReference(event.target.value)} className={fieldCls} maxLength={120} />
                         </FormField>
                         <FormField label="صورة إيصال التحويل" required>
-                          <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-xs">
-                            <Upload className="h-4 w-4 shrink-0 text-[#D65A31]" />
+                          <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-card p-3 text-xs">
+                            <Upload className="h-4 w-4 shrink-0 text-accent-solid" />
                             <span className="min-w-0 flex-1 truncate">{receipt?.name || "اختر صورة الإيصال"}</span>
                             <input
                               type="file"
@@ -772,27 +765,27 @@ function CheckoutPage() {
             ) : null}
 
             {stage === 2 ? (
-              <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                <header className="bg-[#0E4D64] px-5 py-5 text-white sm:px-6">
+              <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                <header className="bg-primary px-5 py-5 text-primary-foreground sm:px-6">
                   <div className="flex items-center gap-3">
-                    <Check className="h-5 w-5 text-[#F3A184]" />
+                    <Check className="h-5 w-5 text-accent-solid" />
                     <div>
                       <h2 className="text-base font-black">مراجعة الطلب</h2>
-                      <p className="mt-1 text-xs leading-5 text-white/70">راجع البيانات قبل تأكيد الطلب نهائياً.</p>
+                      <p className="mt-1 text-xs leading-5 text-primary-foreground/70">راجع البيانات قبل تأكيد الطلب نهائياً.</p>
                     </div>
                   </div>
                 </header>
                 <div className="space-y-5 p-4 sm:p-6">
                   <div className="space-y-3">
                     {items.map((item) => (
-                      <div key={item.id} className="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 p-3">
-                        <img src={item.product.images?.[0] || "/placeholder.svg"} alt="" className="h-16 w-16 shrink-0 rounded-xl bg-white object-cover" />
+                      <div key={item.id} className="flex min-w-0 items-center gap-3 rounded-2xl bg-muted p-3">
+                        <img src={item.product.images?.[0] || "/placeholder.svg"} alt="" className="h-16 w-16 shrink-0 rounded-xl bg-card object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="break-words text-sm font-black">{item.product.name}</p>
-                          <p className="mt-1 text-xs text-slate-500">الكمية: {item.quantity}</p>
-                          {item.size || item.color ? <p className="mt-1 text-xs text-slate-500">{[item.size, item.color].filter(Boolean).join(" • ")}</p> : null}
+                          <p className="mt-1 text-xs text-muted-foreground">الكمية: {item.quantity}</p>
+                          {item.size || item.color ? <p className="mt-1 text-xs text-muted-foreground">{[item.size, item.color].filter(Boolean).join(" • ")}</p> : null}
                         </div>
-                        <b className="shrink-0 text-sm text-[#D65A31]">{formatPrice(Number(item.product.price) * Number(item.quantity))}</b>
+                        <b className="shrink-0 text-sm text-accent-solid">{formatPrice(Number(item.product.price) * Number(item.quantity))}</b>
                       </div>
                     ))}
                   </div>
@@ -813,25 +806,25 @@ function CheckoutPage() {
                     </InfoBox>
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="rounded-2xl bg-muted p-4">
                     <PriceLine label="المجموع الفرعي" value={formatPrice(subtotal)} />
                     <PriceLine label="رسوم التوصيل" value={formatPrice(deliveryFee)} />
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
                       <b className="text-sm">الإجمالي النهائي</b>
-                      <strong className="text-xl font-black text-[#D65A31]">{formatPrice(total)}</strong>
+                      <strong className="text-xl font-black text-accent-solid">{formatPrice(total)}</strong>
                     </div>
                   </div>
 
                   {mustAgree ? (
-                    <label className="flex items-start gap-3 rounded-2xl border border-slate-200 p-4 text-sm leading-6 text-slate-600">
+                    <label className="flex items-start gap-3 rounded-2xl border border-border p-4 text-sm leading-6 text-muted-foreground">
                       <input type="checkbox" checked={agree} onChange={(event) => setAgree(event.target.checked)} className="mt-1 accent-[#D65A31]" />
                       <span>أوافق على شروط الاستخدام وسياسة الاستبدال والإرجاع الخاصة بمتجر شهارة.</span>
                     </label>
                   ) : null}
 
                   <div className="flex gap-2">
-                    <Button variant="ghost" type="button" onClick={() => setStage(1)} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:opacity-60">السابق</Button>
-                    <Button variant="ghost" type="submit" disabled={busy || !selected || loadingMethods || methods.length === 0} className="flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
+                    <Button variant="ghost" type="button" onClick={() => setStage(1)} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-border px-3 py-2 text-sm font-bold disabled:opacity-60">السابق</Button>
+                    <Button variant="ghost" type="submit" disabled={busy || !selected || loadingMethods || methods.length === 0} className="flex min-h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-accent-solid px-4 py-3 text-sm font-black text-primary-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
                       <LockKeyhole className="h-4 w-4" />
                       {busy ? "جارٍ تأكيد الطلب..." : "تأكيد الطلب الآن"}
                     </Button>
@@ -842,34 +835,34 @@ function CheckoutPage() {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="bg-[#0E4D64] p-5 text-white">
+            <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <div className="bg-primary p-5 text-primary-foreground">
                 <div className="flex items-center gap-3">
-                  <ShoppingBag className="h-5 w-5 text-[#F3A184]" />
+                  <ShoppingBag className="h-5 w-5 text-accent-solid" />
                   <div>
                     <b className="text-sm">ملخص السلة</b>
-                    <p className="mt-1 text-xs text-white/70">{items.length} منتجات في السلة</p>
+                    <p className="mt-1 text-xs text-primary-foreground/70">{items.length} منتجات في السلة</p>
                   </div>
                 </div>
               </div>
               <div className="space-y-3 p-4">
                 <PriceLine label="المجموع الفرعي" value={formatPrice(subtotal)} />
                 <PriceLine label="رسوم التوصيل" value={formatPrice(deliveryFee)} />
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#D65A31]/10 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-accent-solid/10 p-3">
                   <b className="text-sm">الإجمالي</b>
-                  <strong className="text-lg font-black text-[#D65A31]">{formatPrice(total)}</strong>
+                  <strong className="text-lg font-black text-accent-solid">{formatPrice(total)}</strong>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <ShieldCheck className="mx-auto h-5 w-5 text-[#0E4D64]" />
+                  <div className="rounded-xl bg-muted p-3 text-center">
+                    <ShieldCheck className="mx-auto h-5 w-5 text-foreground" />
                     <p className="mt-1 text-xs font-bold">دفع آمن</p>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <PackageCheck className="mx-auto h-5 w-5 text-[#D65A31]" />
+                  <div className="rounded-xl bg-muted p-3 text-center">
+                    <PackageCheck className="mx-auto h-5 w-5 text-accent-solid" />
                     <p className="mt-1 text-xs font-bold">توصيل للباب</p>
                   </div>
                 </div>
-                <p className="text-xs leading-5 text-slate-500">
+                <p className="text-xs leading-5 text-muted-foreground">
                   يتم التحقق من الأسعار والمخزون والإجمالي داخل النظام قبل اعتماد الطلب.
                 </p>
               </div>
@@ -880,29 +873,29 @@ function CheckoutPage() {
 
       {locationPopup ? (
         <Modal onClose={() => setLocationPopup(null)}>
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#0E4D64] text-[#F3A184]">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary text-accent-solid">
             <Check className="h-7 w-7" />
           </div>
           <h2 className="mt-4 text-lg font-black">تم تحديد الموقع</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">تم حفظ إحداثيات موقع التوصيل في نموذج الطلب.</p>
-          <div className="mt-4 rounded-2xl bg-slate-50 p-3 text-xs leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">تم حفظ إحداثيات موقع التوصيل في نموذج الطلب.</p>
+          <div className="mt-4 rounded-2xl bg-muted p-3 text-xs leading-6 text-muted-foreground">
             <p dir="ltr" className="text-start font-bold">{locationPopup.lat.toFixed(6)}, {locationPopup.lng.toFixed(6)}</p>
             {locationPopup.accuracy ? <p>دقة GPS ±{Math.round(locationPopup.accuracy)} متر</p> : null}
             <p>{locationPopup.address || "تم تحديد الإحداثيات بنجاح."}</p>
           </div>
-          <Button variant="ghost" type="button" onClick={() => setLocationPopup(null)} className="mt-5 min-h-11 w-full rounded-xl bg-[#D65A31] px-4 py-3 text-sm font-black text-white">متابعة</Button>
+          <Button variant="ghost" type="button" onClick={() => setLocationPopup(null)} className="mt-5 min-h-11 w-full rounded-xl bg-accent-solid px-4 py-3 text-sm font-black text-primary-foreground">متابعة</Button>
         </Modal>
       ) : null}
 
       {success ? (
         <Modal onClose={() => setSuccess(null)}>
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#0E4D64] text-[#F3A184]">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary text-accent-solid">
             <Check className="h-8 w-8" />
           </div>
           <h2 className="mt-5 text-xl font-black">تم إنشاء طلبك بنجاح</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">شكراً لاختيارك متجر شهارة.</p>
-          <p dir="ltr" className="mt-3 break-all font-mono text-lg font-black text-[#0E4D64]">{success.orderNumber}</p>
-          <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-xs leading-6 text-slate-600">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">شكراً لاختيارك متجر شهارة.</p>
+          <p dir="ltr" className="mt-3 break-all font-mono text-lg font-black text-foreground">{success.orderNumber}</p>
+          <p className="mt-3 rounded-2xl bg-muted p-3 text-xs leading-6 text-muted-foreground">
             {success.awaitingPayment
               ? "تم تسجيل الطلب وإرسال بيانات التحويل للإدارة لمراجعة إيصال الدفع."
               : isWallet
@@ -914,10 +907,10 @@ function CheckoutPage() {
               لم يتم تحديث محتويات السلة. لا تعاود إرسال الطلب؛ افتح طلباتي أولاً للتأكد من حالة الطلب.
             </p>
           ) : null}
-          <Link to="/invoice/$id" params={{ id: success.id }} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0E4D64] px-4 py-3 text-sm font-black text-white">
-            <FileText className="h-4 w-4 text-[#F3A184]" /> عرض الفاتورة
+          <Link to="/invoice/$id" params={{ id: success.id }} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-black text-primary-foreground">
+            <FileText className="h-4 w-4 text-accent-solid" /> عرض الفاتورة
           </Link>
-          <Link to="/orders" className="mt-2 flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-black text-[#0E4D64]">عرض طلباتي</Link>
+          <Link to="/orders" className="mt-2 flex min-h-12 items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-black text-foreground">عرض طلباتي</Link>
         </Modal>
       ) : null}
 
@@ -929,16 +922,16 @@ function CheckoutPage() {
 function PriceLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
-      <span className="text-slate-500">{label}</span>
-      <b className="text-slate-800">{value}</b>
+      <span className="text-muted-foreground">{label}</span>
+      <b className="text-foreground">{value}</b>
     </div>
   );
 }
 
 function InfoBox({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-      <p className="mb-2 text-sm font-black text-[#0E4D64]">{title}</p>
+    <div className="min-w-0 rounded-2xl border border-border bg-muted p-4 text-sm leading-6 text-muted-foreground">
+      <p className="mb-2 text-sm font-black text-foreground">{title}</p>
       {children}
     </div>
   );
@@ -946,9 +939,9 @@ function InfoBox({ title, children }: { title: string; children: ReactNode }) {
 
 function Modal({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-[22000] grid place-items-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm" role="presentation">
-      <section role="dialog" aria-modal="true" className="relative my-auto w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
-        <Button variant="ghost" type="button" aria-label="إغلاق" onClick={onClose} className="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-xl text-xl text-slate-500 hover:bg-slate-100">×</Button>
+    <div className="fixed inset-0 z-[22000] grid place-items-center overflow-y-auto bg-foreground/60 p-4 backdrop-blur-sm" role="presentation">
+      <section role="dialog" aria-modal="true" className="relative my-auto w-full max-w-md rounded-3xl bg-card p-6 text-center shadow-2xl">
+        <Button variant="ghost" type="button" aria-label="إغلاق" onClick={onClose} className="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-xl text-xl text-muted-foreground hover:bg-muted">×</Button>
         {children}
       </section>
     </div>

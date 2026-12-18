@@ -152,15 +152,15 @@ export const ProductCard = memo(
         className="
           group relative flex min-w-0 flex-col
           overflow-hidden rounded-[1.5rem]
-          border border-[#0E4D64]/[0.08]
-          bg-white
+          border border-primary/[0.08]
+          bg-card
           shadow-[0_10px_35px_-25px_rgba(14,77,100,0.55)]
           transition-all duration-300
           hover:-translate-y-1
-          hover:border-[#D65A31]/25
+          hover:border-accent-solid/25
           hover:shadow-[0_22px_48px_-28px_rgba(14,77,100,0.72)]
-          dark:border-white/[0.07]
-          dark:bg-[#0A2A38]
+          dark:border-border/[0.07]
+          dark:bg-card
         "
       >
         {/* صورة المنتج */}
@@ -172,15 +172,15 @@ export const ProductCard = memo(
             relative block overflow-hidden
             outline-none focus-visible:ring-2
             focus-visible:ring-inset
-            focus-visible:ring-[#D65A31]
+            focus-visible:ring-accent-solid
           "
         >
           <div
             className="
               relative aspect-square
               overflow-hidden
-              bg-[#F5F7F7]
-              dark:bg-[#103847]
+              bg-background
+              dark:bg-primary
             "
           >
             <ProductImage
@@ -211,9 +211,9 @@ export const ProductCard = memo(
                   absolute start-2.5 top-2.5
                   inline-flex items-center gap-1
                   rounded-full
-                  bg-[#D65A31] px-2.5 py-1.5
+                  bg-accent-solid px-2.5 py-1.5
                   text-[9px] font-black leading-none
-                  text-white
+                  text-primary-foreground
                   shadow-[0_7px_18px_-9px_rgba(214,90,49,0.95)]
                 "
               >
@@ -223,20 +223,20 @@ export const ProductCard = memo(
             ) : null}
 
             {/* شارة المنتج */}
-            {product.badge ? (
+            {product.badge && !hasDiscount ? (
               <span
                 className="
                   absolute end-2.5 top-2.5
                   max-w-[55%] truncate
                   rounded-full
-                  border border-white/80
-                  bg-white/92 px-2.5 py-1.5
+                  border border-border/80
+                  bg-card/92 px-2.5 py-1.5
                   text-[9px] font-extrabold
-                  text-[#0E4D64]
+                  text-foreground
                   shadow-sm backdrop-blur-md
-                  dark:border-white/10
-                  dark:bg-[#0A2A38]/90
-                  dark:text-white
+                  dark:border-border/10
+                  dark:bg-card/90
+                  dark:text-foreground
                 "
               >
                 {product.badge}
@@ -250,14 +250,14 @@ export const ProductCard = memo(
                   absolute bottom-2.5 start-2.5
                   inline-flex items-center gap-1
                   rounded-full
-                  border border-white/70
-                  bg-white/90 px-2.5 py-1.5
+                  border border-border/70
+                  bg-card/90 px-2.5 py-1.5
                   text-[8px] font-black
-                  text-[#D65A31]
+                  text-accent-solid
                   shadow-sm backdrop-blur-md
                 "
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D65A31]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-solid" />
                 متبقي {stockLeft.toLocaleString("ar-EG")}
               </span>
             ) : null}
@@ -267,16 +267,16 @@ export const ProductCard = memo(
               <div
                 className="
                   absolute inset-0 grid place-items-center
-                  bg-[#0E4D64]/45 backdrop-blur-[2px]
+                  bg-primary/45 backdrop-blur-[2px]
                 "
               >
                 <span
                   className="
                     rounded-full
-                    border border-white/20
-                    bg-[#0E4D64]/95
+                    border border-border/20
+                    bg-primary/95
                     px-4 py-2
-                    text-[10px] font-black text-white
+                    text-[10px] font-black text-primary-foreground
                     shadow-xl
                   "
                 >
@@ -302,20 +302,20 @@ export const ProductCard = memo(
               min-w-0 outline-none
               focus-visible:rounded-lg
               focus-visible:ring-2
-              focus-visible:ring-[#D65A31]
+              focus-visible:ring-accent-solid
             "
           >
             <h3
               className="
                 line-clamp-2
-                min-h-[2.8rem]
-                text-[12px] font-black
+                min-h-[3rem]
+                text-sm font-semibold
                 leading-[1.55]
                 tracking-[-0.01em]
-                text-[#17333D]
+                text-foreground
                 transition-colors
-                group-hover:text-[#0E4D64]
-                dark:text-white
+                group-hover:text-foreground
+                dark:text-foreground
               "
             >
               {product.name}
@@ -329,18 +329,18 @@ export const ProductCard = memo(
                 className="
                   inline-flex items-center gap-1.5
                   rounded-full
-                  bg-[#F8F5F1]
+                  bg-primary
                   px-2 py-1
                   text-[9px]
-                  dark:bg-white/[0.045]
+                  dark:bg-card/[0.045]
                 "
               >
                 <Star
-                  className="h-3.5 w-3.5 fill-[#D65A31] text-[#D65A31]"
+                  className="h-3.5 w-3.5 fill-[#D65A31] text-accent-solid"
                   aria-hidden="true"
                 />
 
-                <span className="font-black text-[#0E4D64] dark:text-white">
+                <span className="font-black text-foreground dark:text-foreground">
                   {rating.toLocaleString(
                     "ar-EG",
                     { maximumFractionDigits: 1 },
@@ -352,7 +352,7 @@ export const ProductCard = memo(
                 </span>
               </div>
             ) : (
-              <div className="h-[18px]" />
+              null
             )}
           </div>
 
@@ -368,8 +368,8 @@ export const ProductCard = memo(
                 className="
                   truncate text-[15px]
                   font-black leading-none
-                  text-[#0E4D64]
-                  dark:text-[#E2723A]
+                  text-foreground
+                  dark:text-accent-solid
                   sm:text-[16px]
                 "
               >
@@ -390,19 +390,7 @@ export const ProductCard = memo(
               ) : null}
             </div>
 
-            {hasDiscount ? (
-              <span
-                className="
-                  shrink-0 rounded-lg
-                  bg-[#D65A31]/[0.08]
-                  px-2 py-1
-                  text-[8px] font-black
-                  text-[#D65A31]
-                "
-              >
-                وفر {formatPrice(oldPrice - currentPrice)}
-              </span>
-            ) : null}
+
           </div>
 
           {/* زر الإضافة إلى السلة */}
@@ -421,20 +409,20 @@ export const ProductCard = memo(
               mt-3 flex min-h-11 w-full
               items-center justify-center gap-2
               rounded-xl
-              bg-[#0E4D64]
-              px-3 py-2
-              text-[10px] font-black
-              text-white
+              bg-accent-solid
+              px-2 py-2
+              text-xs font-bold whitespace-nowrap
+              text-accent-solid-foreground
               shadow-[0_9px_22px_-13px_rgba(14,77,100,0.9)]
               transition-all duration-200
-              hover:bg-[#0A3D50]
+              hover:bg-accent-solid/90
               hover:shadow-[0_13px_26px_-13px_rgba(14,77,100,0.95)]
               active:scale-[0.97]
               disabled:cursor-not-allowed
-              disabled:bg-[#94A4A9]
+              disabled:bg-primary
               disabled:shadow-none
-              dark:bg-[#D65A31]
-              dark:hover:bg-[#C94F29]
+              dark:bg-accent-solid
+              dark:hover:bg-accent-solid
             "
           >
             {cartQuantity > 0 ? (
@@ -442,7 +430,7 @@ export const ProductCard = memo(
                 <span
                   className="
                     grid h-6 w-6 place-items-center
-                    rounded-full bg-white/15
+                    rounded-full bg-card/15
                   "
                 >
                   <Check
@@ -488,8 +476,8 @@ export const ProductCard = memo(
                 py-1 text-[9px] font-bold
                 text-muted-foreground
                 transition-colors
-                hover:text-[#0E4D64]
-                dark:hover:text-[#D65A31]
+                hover:text-foreground
+                dark:hover:text-accent-solid
               "
             >
               عرض السلة

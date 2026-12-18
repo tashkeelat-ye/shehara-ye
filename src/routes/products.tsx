@@ -16,6 +16,7 @@ import { SiteHeader } from "@/components/site-header";
 import { BottomNav } from "@/components/bottom-nav";
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card";
 import { fetchCategories, fetchProducts, type Category, type Product } from "@/lib/db";
+import { buildHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 
 type ProductSearchParams = { q?: string; brand?: string };
@@ -25,12 +26,7 @@ export const Route = createFileRoute("/products")({
     ...(typeof search.q === "string" && search.q.trim() ? { q: search.q.trim() } : {}),
     ...(typeof search.brand === "string" && search.brand.trim() ? { brand: search.brand.trim() } : {}),
   }),
-  head: () => ({
-    meta: [
-      { title: "الأقسام والبحث | شهارة" },
-      { name: "description", content: "تصفح أقسام متجر شهارة وابحث عن المنتجات المتاحة بسهولة." },
-    ],
-  }),
+  head: () => buildHead({ path: "/products", title: "الأقسام والبحث | شهارة", description: "تصفح أقسام متجر شهارة وابحث عن المنتجات المتاحة بسهولة." }),
   component: ProductsPage,
 });
 

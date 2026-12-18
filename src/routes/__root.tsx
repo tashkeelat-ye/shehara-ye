@@ -1583,7 +1583,7 @@ function RootComponent() {
             <CartProvider>
               <AppSplash
                 duration={
-                  2200
+                  900
                 }
               />
 

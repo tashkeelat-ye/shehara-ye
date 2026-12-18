@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Search, Sun, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
@@ -7,9 +7,13 @@ import { NotificationBell } from "@/components/notification-bell";
 import { ProductSearch } from "@/components/product-search";
 import { SideMenu } from "@/components/side-menu";
 
+import { useCart } from "@/lib/cart-context";
+import { Button } from "@/components/ui/button";
+
 const THEME_STORAGE_KEY = "shehara-theme";
 
 export function SiteHeader() {
+  const { count, setDrawerOpen } = useCart();
   const [darkMode, setDarkMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef<HTMLButtonElement>(null);
@@ -115,13 +119,13 @@ export function SiteHeader() {
                 aria-label="شهارة - الصفحة الرئيسية"
                 className="
                   flex min-w-0 items-center gap-2 rounded-xl outline-none
-                  focus-visible:ring-2 focus-visible:ring-[#D65A31]/60
+                  focus-visible:ring-2 focus-visible:ring-accent-solid/60
                 "
               >
                 <span
                   className="
                     grid h-9 w-9 shrink-0 place-items-center overflow-hidden
-                    rounded-xl border border-[#0E4D64]/10 bg-white shadow-sm
+                    rounded-xl border border-primary/10 bg-card shadow-sm
                     sm:h-10 sm:w-10 lg:h-11 lg:w-11
                   "
                 >
@@ -134,12 +138,12 @@ export function SiteHeader() {
                 </span>
 
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-black leading-5 text-[#0E4D64] dark:text-[#E4F1F4] sm:text-base">
+                  <span className="truncate text-sm font-black leading-5 text-foreground dark:text-foreground sm:text-base">
                     شهارة
                   </span>
                   <span
                     dir="ltr"
-                    className="truncate text-[9px] font-extrabold tracking-[0.13em] text-[#D65A31] sm:text-[10px]"
+                    className="truncate text-[9px] font-extrabold tracking-[0.13em] text-accent-solid sm:text-[10px]"
                   >
                     SHEHARA
                   </span>
@@ -162,15 +166,15 @@ export function SiteHeader() {
                 flex h-10 min-w-0 w-full items-center gap-2.5
                 overflow-hidden rounded-xl border border-[color:var(--border)]/80
                 bg-[color:var(--card)] px-3.5 text-start
-                transition-colors hover:border-[#0E4D64]/30
+                transition-colors hover:border-primary/30
                 active:scale-[.99] focus-visible:outline-none
-                focus-visible:ring-2 focus-visible:ring-[#D65A31]/40
+                focus-visible:ring-2 focus-visible:ring-accent-solid/40
                 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:h-11
               "
             >
               <Search
                 aria-hidden="true"
-                className="h-[18px] w-[18px] shrink-0 text-[#0E4D64] dark:text-[#DDECF0]"
+                className="h-[18px] w-[18px] shrink-0 text-foreground dark:text-foreground"
                 strokeWidth={2.15}
               />
               <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[color:var(--muted-foreground)] sm:text-sm">
@@ -194,6 +198,7 @@ export function SiteHeader() {
                 lg:col-start-3 lg:row-start-1
               "
             >
+              <Button variant="ghost" size="icon" aria-label="سلة المشتريات" onClick={() => setDrawerOpen(true)} className="relative text-primary"><ShoppingCart />{count > 0 ? <span className="absolute -end-1 top-0 rounded-full bg-accent-solid px-1 text-xs text-accent-solid-foreground">{count > 99 ? "99+" : count}</span> : null}</Button>
               <NotificationBell />
 
               <button
@@ -203,8 +208,8 @@ export function SiteHeader() {
                 title={darkMode ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
                 className="
                   hidden h-10 w-10 shrink-0 place-items-center rounded-xl
-                  text-[#0E4D64] transition-colors hover:bg-[#0E4D64]/[.07]
-                  hover:text-[#D65A31] active:scale-95 dark:text-[#DDECF0] lg:grid
+                  text-foreground transition-colors hover:bg-primary/[.07]
+                  hover:text-accent-solid active:scale-95 dark:text-foreground lg:grid
                 "
               >
                 {darkMode ? (
@@ -221,7 +226,7 @@ export function SiteHeader() {
       {/* Keep page content clear of the fixed header on mobile and desktop. */}
       <div
         aria-hidden="true"
-        className="h-[104px] sm:h-[108px] lg:h-[calc(70px+env(safe-area-inset-top))]"
+        className="h-[calc(104px+env(safe-area-inset-top))] sm:h-[calc(108px+env(safe-area-inset-top))] lg:h-[calc(70px+env(safe-area-inset-top))]"
       />
 
       <ProductSearch

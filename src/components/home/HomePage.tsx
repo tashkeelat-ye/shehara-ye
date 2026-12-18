@@ -68,14 +68,14 @@ function SectionTitle({
   return (
     <div className="flex items-end justify-between gap-3 px-4 sm:px-5">
       <div className="min-w-0">
-        <p className="mb-1 text-[10px] font-bold text-[#D65A31]">{eyebrow}</p>
-        <h2 className="text-base font-black tracking-tight text-[#0E4D64] dark:text-white sm:text-lg">
+        <p className="mb-1 text-[10px] font-bold text-accent-solid">{eyebrow}</p>
+        <h2 className="text-base font-black tracking-tight text-foreground dark:text-foreground sm:text-lg">
           {title}
         </h2>
       </div>
       <Link
         to={to}
-        className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-[#0E4D64] transition-colors hover:bg-[#0E4D64]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D65A31] dark:text-[#E98261]"
+        className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-foreground transition-colors hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-solid dark:text-accent-solid"
       >
         عرض الكل <ArrowLeft className="h-4 w-4" />
       </Link>
@@ -96,15 +96,15 @@ function CategoryShowcase({
     <SectionSurface className="p-4 sm:p-5">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <p className="mb-1 text-[10px] font-bold text-[#D65A31]">اكتشف ما يناسبك</p>
-          <h2 className="text-base font-black text-[#0E4D64] dark:text-white sm:text-lg">
+          <p className="mb-1 text-[10px] font-bold text-accent-solid">اكتشف ما يناسبك</p>
+          <h2 className="text-base font-black text-foreground dark:text-foreground sm:text-lg">
             تسوّق حسب القسم
           </h2>
           <p className="mt-1 text-[11px] text-muted-foreground">وصول أسرع إلى المنتجات التي تبحث عنها</p>
         </div>
         <Link
           to="/products"
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-[#0E4D64] hover:bg-[#0E4D64]/[0.06] dark:text-[#E98261]"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-foreground hover:bg-primary/[0.06] dark:text-accent-solid"
         >
           كل المنتجات <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -123,9 +123,9 @@ function CategoryShowcase({
               key={category.id}
               to="/category/$slug"
               params={{ slug: category.slug }}
-              className="group min-w-0 rounded-2xl border border-[#0E4D64]/[0.07] bg-[#F8FAFA] p-1.5 text-center transition-colors hover:border-[#D65A31]/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D65A31] dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-2"
+              className="group min-w-0 rounded-2xl border border-primary/[0.07] bg-background p-1.5 text-center transition-colors hover:border-accent-solid/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-solid dark:border-border/[0.06] dark:bg-card/[0.035] sm:p-2"
             >
-              <div className="aspect-square overflow-hidden rounded-xl bg-[#EAF1F3] dark:bg-[#123B4A]">
+              <div className="aspect-square overflow-hidden rounded-xl bg-background dark:bg-primary">
                 {category.image_url ? (
                   <img
                     src={category.image_url}
@@ -136,7 +136,7 @@ function CategoryShowcase({
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-[#0E4D64] dark:text-[#E98261]">
+                  <div className="grid h-full w-full place-items-center text-foreground dark:text-accent-solid">
                     <PackageSearch className="h-6 w-6" strokeWidth={1.6} />
                   </div>
                 )}
@@ -195,10 +195,10 @@ function PopularCategories({
     <SectionSurface className="p-4 sm:p-5">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <p className="mb-1 text-[10px] font-bold text-[#D65A31]">حسب المنتجات المتاحة</p>
-          <h2 className="text-base font-black text-[#0E4D64] dark:text-white sm:text-lg">أقسام تستحق الاستكشاف</h2>
+          <p className="mb-1 text-[10px] font-bold text-accent-solid">حسب المنتجات المتاحة</p>
+          <h2 className="text-base font-black text-foreground dark:text-foreground sm:text-lg">أقسام تستحق الاستكشاف</h2>
         </div>
-        <Link to="/products" className="inline-flex min-h-9 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-[#0E4D64] dark:text-[#E98261]">
+        <Link to="/products" className="inline-flex min-h-9 items-center gap-1 rounded-xl px-2 text-[10px] font-extrabold text-foreground dark:text-accent-solid">
           استكشف <ArrowLeft className="h-4 w-4" />
         </Link>
       </div>
@@ -208,13 +208,13 @@ function PopularCategories({
             key={category.id}
             to="/category/$slug"
             params={{ slug: category.slug }}
-            className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#0E4D64]/[0.07] bg-[#F8FAFA] p-2.5 transition-colors hover:border-[#D65A31]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D65A31] dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-3"
+            className="flex min-w-0 items-center gap-3 rounded-2xl border border-primary/[0.07] bg-background p-2.5 transition-colors hover:border-accent-solid/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-solid dark:border-border/[0.06] dark:bg-card/[0.035] sm:p-3"
           >
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#EAF1F3] dark:bg-[#123B4A]">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-background dark:bg-primary">
               {category.image_url ? (
                 <img src={category.image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
-                <div className="grid h-full w-full place-items-center text-[#0E4D64] dark:text-[#E98261]">
+                <div className="grid h-full w-full place-items-center text-foreground dark:text-accent-solid">
                   <Grid2X2 className="h-5 w-5" />
                 </div>
               )}
@@ -341,7 +341,7 @@ export function HomePage() {
       { key: "popular_categories", fallbackOrder: 40, content: <PopularCategories categories={categories} products={bestProducts} /> },
       { key: "flash_sale", fallbackOrder: 50, content: <SectionSurface><FlashSaleSection /></SectionSurface> },
       { key: "offers", fallbackOrder: 60, content: <SectionSurface><OffersSection /></SectionSurface> },
-      { key: "banners", fallbackOrder: 70, content: <SectionSurface className="border-[#D65A31]/15 bg-[#0E4D64] p-1"><div className="overflow-hidden rounded-[1.4rem]"><BannerCarousel4to1 /></div></SectionSurface> },
+      { key: "banners", fallbackOrder: 70, content: <SectionSurface className="border-accent-solid/15 bg-primary p-1"><div className="overflow-hidden rounded-[1.4rem]"><BannerCarousel4to1 /></div></SectionSurface> },
       { key: "best_sellers", fallbackOrder: 80, content: <ProductRail title="الأكثر مبيعًا" eyebrow="اختيارات العملاء" products={bestSellers} loading={bestProductsLoading} /> },
       { key: "new_arrivals", fallbackOrder: 90, content: <ProductRail title="وصل حديثًا" eyebrow="أحدث الإضافات" products={newestProducts} loading={newestProductsLoading} /> },
       { key: "brands", fallbackOrder: 100, content: <SectionSurface><BrandsSection /></SectionSurface> },
