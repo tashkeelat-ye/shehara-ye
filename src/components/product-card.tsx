@@ -1,6 +1,7 @@
 import {
   memo,
   useCallback,
+  useState,
   type MouseEvent,
 } from "react";
 
@@ -36,6 +37,7 @@ export const ProductCard = memo(
     } = useCart();
 
     const formatPrice = useFormatPrice();
+    const [adding, setAdding] = useState(false);
 
     const stockLeft = Math.max(
       0,
@@ -94,6 +96,7 @@ export const ProductCard = memo(
         event.preventDefault();
         event.stopPropagation();
 
+        if (adding) return;
         if (outOfStock) {
           toast.error(
             "عذراً، هذا المنتج نفد من المخزون.",
@@ -101,6 +104,7 @@ export const ProductCard = memo(
           return;
         }
 
+        setAdding(true);
         try {
           await addItem({
             productId: product.id,
@@ -125,9 +129,10 @@ export const ProductCard = memo(
               ? error.message
               : "تعذر إضافة المنتج إلى السلة",
           );
-        }
+        } finally { setAdding(false); }
       },
       [
+        adding,
         addItem,
         cartQuantity,
         outOfStock,
@@ -396,7 +401,7 @@ export const ProductCard = memo(
           {/* زر الإضافة إلى السلة */}
           <button
             type="button"
-            disabled={outOfStock}
+            disabled={outOfStock || adding}
             aria-label={
               outOfStock
                 ? `${product.name} غير متوفر`
@@ -455,7 +460,7 @@ export const ProductCard = memo(
                   strokeWidth={2.3}
                 />
 
-                <span>أضف إلى السلة</span>
+                <span>{adding ? "جارٍ الإضافة..." : "أضف إلى السلة"}</span>
 
                 <Plus
                   className="ms-auto h-3.5 w-3.5 opacity-80"

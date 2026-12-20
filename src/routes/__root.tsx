@@ -723,7 +723,7 @@ export const Route =
           name:
             "viewport",
           content:
-            "width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover",
+            "width=device-width, initial-scale=1, viewport-fit=cover",
         },
 
         {
@@ -1456,7 +1456,6 @@ function AppContent() {
 
       <ImageProtectionController />
 
-      <ViewportProtectionController />
 
       <OfflineIndicator />
       <InstallPrompt />
@@ -1473,7 +1472,6 @@ function AppContent() {
 
       <SupportChat />
 
-      <PermissionPrompt />
 
       <GlobalFetchingLoader />
 
