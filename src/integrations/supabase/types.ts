@@ -695,6 +695,13 @@ export type Database = {
           quantity: number
           size: string | null
           unit_price: number
+          vendor_city: string
+          vendor_id: string | null
+          vendor_name: string
+          vendor_note: string
+          vendor_phone: string
+          vendor_status: string
+          vendor_updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -708,6 +715,13 @@ export type Database = {
           quantity?: number
           size?: string | null
           unit_price: number
+          vendor_city?: string
+          vendor_id?: string | null
+          vendor_name?: string
+          vendor_note?: string
+          vendor_phone?: string
+          vendor_status?: string
+          vendor_updated_at?: string
         }
         Update: {
           color?: string | null
@@ -720,6 +734,13 @@ export type Database = {
           quantity?: number
           size?: string | null
           unit_price?: number
+          vendor_city?: string
+          vendor_id?: string | null
+          vendor_name?: string
+          vendor_note?: string
+          vendor_phone?: string
+          vendor_status?: string
+          vendor_updated_at?: string
         }
         Relationships: [
           {
@@ -734,6 +755,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
         ]
@@ -2255,6 +2283,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      merchant_order_list: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
       pay_order_from_wallet: { Args: { _order_id: string }; Returns: undefined }
       register_vendor_account: {
         Args: {
@@ -2471,6 +2503,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      update_vendor_order_item_status: {
+        Args: { p_note?: string; p_order_item_id: string; p_status: string }
+        Returns: undefined
       }
       urlencode:
         | { Args: { data: Json }; Returns: string }

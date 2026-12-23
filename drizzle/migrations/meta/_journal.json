@@ -15,6 +15,20 @@
       "when": 1797625367600,
       "tag": "0001_protect_wallets_and_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798031329239,
+      "tag": "0002_complete_checkout_and_merchant_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798031383770,
+      "tag": "0003_align_wallet_and_delivery_state",
+      "breakpoints": true
     }
   ]
 }

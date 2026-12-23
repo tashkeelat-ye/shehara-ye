@@ -70,7 +70,7 @@ function AuthPage() {
   const vendorSignup = mode === "signup" && accountType === "vendor";
 
   useEffect(() => {
-    if (!user || loading || (busy || vendorSetupInProgress)) return;
+    if (!user || loading || (busy || vendorSetupInProgress) || (vendorSignup && role !== "vendor")) return;
     const home = role === "courier" ? "/courier" : role === "vendor" ? "/merchant/dashboard" : role === "admin" ? "/admin" : "/account";
     const safe = redirect && redirect.startsWith("/") && !redirect.startsWith("//") && !redirect.startsWith("/auth") && (!role || role === "customer") ? redirect : null;
     void navigate({ to: safe ?? home, replace: true });
@@ -86,22 +86,26 @@ function AuthPage() {
   function switchMode(next: "login" | "signup") { setMode(next); if (next === "signup") setAccountType("customer"); reset(); }
 
   async function googleAuth() {
-    if (mode === "signup" && accountType === "vendor") { toast.error("إنشاء حساب التاجر يتطلب استكمال بيانات المتجر من النموذج."); return; }
     try {
       const callback = new URL("/auth", window.location.origin);
       if (redirect) callback.searchParams.set("redirect", redirect);
+      if (accountType === "vendor") { try { sessionStorage.setItem("shehara:vendor-onboarding", "1"); } catch {} }
       const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: callback.toString() });
       if (error) toast.error(error.message || "تعذر الاتصال بحساب جوجل.");
     } catch (error) { console.error(error); toast.error("تعذر بدء تسجيل الدخول بحساب جوجل."); }
   }
+
+  useEffect(() => {
+    try { if (user && role !== "vendor" && sessionStorage.getItem("shehara:vendor-onboarding")) { setMode("signup"); setAccountType("vendor"); setVendorSetupInProgress(true); setActiveVendorUid(user.id); } } catch {}
+  }, [user, role]);
 
   function validateVendorStep(which: number) {
     if (which === 1) {
       if ([firstName, secondName, lastName].some((v) => v.trim().length < 2)) { toast.error("أدخل الاسم الثلاثي كاملاً."); return false; }
       if (!isValidYemeniPhone(phone)) { toast.error("أدخل رقم هاتف يمنيًا صحيحًا من 9 أرقام."); return false; }
       if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toast.error("تحقق من صيغة البريد الإلكتروني."); return false; }
-      if (!strongPassword) { toast.error("أكمل متطلبات قوة كلمة المرور الظاهرة أسفل الحقل."); return false; }
-      if (password !== confirmPassword) { toast.error("كلمتا المرور غير متطابقتين."); return false; }
+      if (!user && !strongPassword) { toast.error("أكمل متطلبات قوة كلمة المرور الظاهرة أسفل الحقل."); return false; }
+      if (!user && password !== confirmPassword) { toast.error("كلمتا المرور غير متطابقتين."); return false; }
       if (!acceptedTerms) { toast.error("يجب الموافقة على الشروط والأحكام."); return false; }
     }
     if (which === 2) {
@@ -119,7 +123,7 @@ function AuthPage() {
     event.preventDefault();
     if (vendorSignup && step < 3) {
       if (!validateVendorStep(step)) return;
-      if (step === 1 && !vendorAuthCreated) {
+      if (step === 1 && !vendorAuthCreated && !user) {
         setBusy(true);
         setVendorSetupInProgress(true);
         try {
@@ -127,7 +131,9 @@ function AuthPage() {
             phone: cleanPhone(phone),
             fullName: `${firstName.trim()} ${secondName.trim()} ${lastName.trim()}`,
             password,
+            ...(email.trim() ? { email: email.trim() } : {}),
           });
+          if (accountResult.confirmationRequired) { toast.info("تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول واختر تسجيل التاجر لإكمال البيانات."); setVendorSetupInProgress(false); return; }
           if (accountResult.error) {
             toast.error(accountResult.error);
             setVendorSetupInProgress(false);
@@ -162,15 +168,16 @@ function AuthPage() {
         if (password !== confirmPassword) { toast.error("كلمتا المرور غير متطابقتين."); return; }
         if (!acceptedTerms) { toast.error("يجب الموافقة على الشروط والأحكام."); return; }
       }
-    } else if (!isValidYemeniPhone(phone)) { toast.error("أدخل رقم هاتف يمنيًا صحيحًا."); return; }
+    } else if (!phone.includes("@") && !isValidYemeniPhone(phone)) { toast.error("أدخل رقم هاتف يمنيًا صحيحًا."); return; }
 
     setBusy(true);
     try {
       const result = isLogin
-        ? await signIn({ phone: cleanPhone(phone), password })
-        : vendorSignup && vendorAuthCreated
+        ? await signIn({ phone: phone.includes("@") ? phone.trim() : cleanPhone(phone), password })
+        : vendorSignup && (vendorAuthCreated || user)
           ? { error: null }
-          : await signUp({ phone: cleanPhone(phone), fullName: `${firstName.trim()} ${secondName.trim()} ${lastName.trim()}`, password });
+          : await signUp({ phone: cleanPhone(phone), fullName: `${firstName.trim()} ${secondName.trim()} ${lastName.trim()}`, password, ...(email.trim() ? { email: email.trim() } : {}) });
+      if ("confirmationRequired" in result && result.confirmationRequired) { toast.info("تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول."); return; }
       if (result.error) { toast.error(result.error); return; }
 
       if (mode === "signup" && accountType === "vendor") {
@@ -189,6 +196,7 @@ function AuthPage() {
         });
         if (error) { console.error("[Auth] vendor registration failed:", error); toast.error(`تعذر حفظ بيانات التاجر: ${error.message}`); return; }
         await refreshAuthState();
+        try { sessionStorage.removeItem("shehara:vendor-onboarding"); } catch {}
         setVendorSetupInProgress(false);
         toast.success("تم حفظ حساب التاجر وبيانات المتجر.");
         await navigate({ to: "/merchant/dashboard", replace: true });
@@ -225,7 +233,7 @@ function AuthPage() {
           <form noValidate onSubmit={submit} className="space-y-4">
             <div className={vendorSignup && step > 1 ? "hidden" : "space-y-4"}>
             {mode === "signup" ? <><div className="grid gap-3 sm:grid-cols-2"><Field label="الاسم الأول *" id="firstName"><input id="firstName" required value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={50} className={inputCls} autoComplete="given-name" /></Field><Field label="الاسم الثاني *" id="secondName"><input id="secondName" required value={secondName} onChange={(e) => setSecondName(e.target.value)} maxLength={50} className={inputCls} /></Field></div><Field label="اللقب *" id="lastName"><input id="lastName" required value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={60} className={inputCls} autoComplete="family-name" /></Field></> : null}
-            <Field label="رقم الهاتف اليمني *" id="phone"><div className="relative"><Phone className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="phone" required value={phone} onChange={(e) => setPhone(cleanPhone(e.target.value))} inputMode="numeric" dir="ltr" maxLength={9} placeholder="7XXXXXXXX" className={`${inputCls} pr-10`} /></div><p className="mt-1 text-[10px] text-muted-foreground">9 أرقام ويبدأ بـ 70 أو 71 أو 73 أو 77.</p></Field>
+            <Field label={isLogin ? "البريد الإلكتروني أو رقم الهاتف *" : "رقم الهاتف اليمني *"} id="phone"><div className="relative"><Phone className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="phone" required value={phone} onChange={(e) => setPhone(isLogin ? e.target.value : cleanPhone(e.target.value))} inputMode={isLogin ? "text" : "numeric"} autoComplete={isLogin ? "username" : "tel"} dir="ltr" maxLength={isLogin ? 254 : 9} placeholder={isLogin ? "البريد الإلكتروني أو رقم الهاتف" : "7XXXXXXXX"} className={`${inputCls} pr-10`} /></div><p className="mt-1 text-[10px] text-muted-foreground">{isLogin ? "استخدم البريد الذي أنشأت به الحساب أو رقم هاتف حسابك السابق." : "9 أرقام ويبدأ بـ 70 أو 71 أو 73 أو 77."}</p></Field>
             {mode === "signup" ? <><Field label="البريد الإلكتروني (اختياري)" id="email"><div className="relative"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" className={`${inputCls} pr-10`} /></div></Field><Field label="المحافظة *" id="province"><select id="province" required value={province} onChange={(e) => setProvince(e.target.value)} className={inputCls}><option value="">اختر المحافظة</option>{YEMEN_GOVERNORATES.map((p) => <option key={p}>{p}</option>)}</select></Field></> : null}
             <Field label="كلمة المرور *" id="password"><PasswordInput id="password" value={password} show={showPassword} onChange={setPassword} onToggle={() => setShowPassword((v) => !v)} isLogin={isLogin} /></Field>
             {mode === "signup" ? <><div className="grid grid-cols-2 gap-2 rounded-xl bg-card p-3 ring-1 ring-border">{checks.map(([label, valid]) => <p key={label} className={`flex items-center gap-1.5 text-[10px] ${valid ? "text-emerald-700" : "text-muted-foreground"}`}><CheckCircle2 className="h-3.5 w-3.5" />{label}</p>)}</div><Field label="تأكيد كلمة المرور *" id="confirmPassword"><PasswordInput id="confirmPassword" value={confirmPassword} show={showConfirmPassword} onChange={setConfirmPassword} onToggle={() => setShowConfirmPassword((v) => !v)} isLogin={false} /></Field></> : null}
@@ -246,7 +254,7 @@ function AuthPage() {
             {mode === "signup" ? <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border/[.06] bg-card p-3.5 shadow-sm"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0E4D64]" /><span className="text-xs leading-5">أوافق على <Link to="/page/$slug" params={{ slug: "terms" }} className="font-bold text-foreground underline">الشروط والأحكام</Link> وسياسة استخدام شهارة.</span></label> : null}
             <div className="flex gap-2">{vendorSignup && step > 1 ? <Button variant="ghost" type="button" onClick={() => setStep((v) => v - 1)} disabled={busy} className="h-12 flex-1 rounded-2xl border border-primary/20 bg-card text-sm font-black text-foreground">السابق</Button> : null}<Button variant="ghost" type="submit" disabled={busy || loading} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-primary-foreground shadow-sm hover:bg-primary disabled:opacity-60">{busy ? "جارٍ الحفظ..." : isLogin ? accountType === "courier" ? "دخول عامل التوصيل" : "تسجيل الدخول" : vendorSignup && step < 3 ? "التالي" : accountType === "vendor" ? "إنشاء حساب التاجر" : "إنشاء حساب العميل"}<ArrowLeft className="h-4 w-4" /></Button></div>
           </form>
-          {accountType !== "courier" && !vendorSignup ? <><div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-foreground/[.07]" /><span className="text-[10px] text-muted-foreground">أو</span><span className="h-px flex-1 bg-foreground/[.07]" /></div><Button variant="ghost" type="button" onClick={googleAuth} className="flex h-12 w-full items-center justify-center gap-3 rounded-2xl border border-border/[.07] bg-card text-sm font-bold">G　{isLogin ? "الدخول بحساب جوجل" : "إنشاء حساب بواسطة جوجل"}</Button></> : null}
+          {accountType !== "courier" && (!vendorSignup || (step === 1 && !user)) ? <><div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-foreground/[.07]" /><span className="text-[10px] text-muted-foreground">أو</span><span className="h-px flex-1 bg-foreground/[.07]" /></div><Button variant="ghost" type="button" onClick={googleAuth} disabled={busy || loading} className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F] dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3]"><GoogleMark />المتابعة باستخدام Google</Button></> : null}
           <Button variant="ghost" type="button" onClick={() => switchMode(isLogin ? "signup" : "login")} className="mt-5 flex w-full items-center justify-center gap-2 text-xs font-bold text-foreground">{isLogin ? "ليس لديك حساب؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول"}<ArrowLeft className="h-3.5 w-3.5" /></Button>
           {isLogin && accountType === "courier" ? <p className="mt-5 rounded-2xl bg-primary/[.04] p-3 text-xs leading-6 text-muted-foreground"><ShieldCheck className="inline h-4 w-4" /> حسابات عمال التوصيل يتم إنشاؤها من لوحة الإدارة فقط.</p> : null}
           <div className="mt-7 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="h-3 w-3" />بياناتك محمية ويتم التعامل معها بأمان.</div>
@@ -261,3 +269,5 @@ function TypeButton({ active, icon, title, desc, onClick }: { active: boolean; i
 function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) { return <div><label htmlFor={id} className="text-sm font-bold text-foreground">{label}</label><div className="mt-1.5">{children}</div></div>; }
 function PasswordInput({ id, value, show, onChange, onToggle, isLogin }: { id: string; value: string; show: boolean; onChange: (value: string) => void; onToggle: () => void; isLogin: boolean }) { return <div className="relative"><input id={id} type={show ? "text" : "password"} required value={value} onChange={(e) => onChange(e.target.value)} maxLength={72} autoComplete={isLogin ? "current-password" : "new-password"} className={`${inputCls} pl-12`} /><Button variant="ghost" type="button" onClick={onToggle} aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-xl p-2 text-muted-foreground">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div>; }
 const inputCls = "h-11 w-full rounded-2xl border border-border/[.07] bg-card px-3 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground/60 focus:border-primary/35 focus:ring-4 focus:ring-primary/[.07]";
+
+function GoogleMark() { return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>; }

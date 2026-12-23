@@ -3,7 +3,6 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import {
   QueryClient,
   QueryClientProvider,
-  useIsFetching,
 } from "@tanstack/react-query";
 
 import {
@@ -67,9 +66,6 @@ import {
   OfflineIndicator,
 } from "@/components/offline-indicator";
 
-import {
-  AppSplash,
-} from "@/components/app-splash";
 
 import {
   RealtimeSync,
@@ -1377,64 +1373,6 @@ function ViewportProtectionController() {
  * =========================================================
  */
 
-function GlobalFetchingLoader() {
-  const isFetching =
-    useIsFetching();
-
-  if (
-    isFetching === 0 ||
-    (
-      typeof navigator !==
-        "undefined" &&
-      !navigator.onLine
-    )
-  ) {
-    return null;
-  }
-
-  return (
-    <div
-      className="
-        pointer-events-none
-        fixed
-        inset-0
-        z-[9990]
-        flex
-        items-center
-        justify-center
-        bg-[#0A3D50]/[0.035]
-        backdrop-blur-[1px]
-      "
-      aria-hidden="true"
-    >
-      <div
-        className="
-          rounded-2xl
-          border
-          border-[#D65A31]/20
-          bg-[#FAF9F6]/95
-          p-3
-          shadow-[0_15px_45px_-25px_rgba(74,21,37,0.55)]
-          dark:bg-[#211117]/95
-        "
-      >
-        <div
-          className="
-            h-6
-            w-6
-            animate-spin
-            rounded-full
-            border-2
-            border-[#D65A31]/20
-            border-t-[#0E4D64]
-            dark:border-t-[#D65A31]
-          "
-        />
-      </div>
-    </div>
-  );
-}
-
 /**
  * =========================================================
  * App Content
@@ -1473,7 +1411,6 @@ function AppContent() {
       <SupportChat />
 
 
-      <GlobalFetchingLoader />
 
       <Toaster
         position="top-center"
@@ -1579,12 +1516,6 @@ function RootComponent() {
         <CurrencyProvider>
           <WishlistProvider>
             <CartProvider>
-              <AppSplash
-                duration={
-                  900
-                }
-              />
-
               <AppContent />
             </CartProvider>
           </WishlistProvider>

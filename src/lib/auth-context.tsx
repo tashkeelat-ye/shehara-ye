@@ -56,7 +56,8 @@ type AuthContextValue = {
     phone: string;
     fullName: string;
     password: string;
-  }) => Promise<{ error: string | null }>;
+    email?: string;
+  }) => Promise<{ error: string | null; confirmationRequired?: boolean }>; 
 
   signIn: (args: {
     phone: string;
@@ -417,7 +418,8 @@ export function AuthProvider({
     const {
       data: subscription,
     } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
+      (event, newSession) => {
+        if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
         if (!mounted) {
           return;
         }
@@ -608,18 +610,17 @@ export function AuthProvider({
         phone,
         fullName,
         password,
+        email,
       }) => {
         const normalizedPhone =
           normalizeYemeniPhone(phone);
 
         const {
+          data: signupData,
           error,
         } =
           await supabase.auth.signUp({
-            email:
-              phoneToEmail(
-                normalizedPhone,
-              ),
+            email: email?.trim().toLowerCase() || phoneToEmail(normalizedPhone),
             password,
             options: {
               data: {
@@ -654,27 +655,10 @@ export function AuthProvider({
           };
         }
 
-        const {
-          data,
-          error: signInError,
-        } =
-          await supabase.auth.signInWithPassword({
-            email:
-              phoneToEmail(
-                normalizedPhone,
-              ),
-            password,
-          });
-
-        if (signInError) {
-          return {
-            error: signInError.message,
-          };
+        if (!signupData.session) {
+          return { error: null, confirmationRequired: true };
         }
-
-        if (data.session) {
-          await hydrateSession(data.session);
-        }
+        await hydrateSession(signupData.session);
 
         return {
           error: null,
@@ -701,10 +685,7 @@ export function AuthProvider({
           error,
         } =
           await supabase.auth.signInWithPassword({
-            email:
-              phoneToEmail(
-                normalizedPhone,
-              ),
+            email: phone.includes("@") ? phone.trim().toLowerCase() : phoneToEmail(normalizedPhone),
             password,
           });
 
