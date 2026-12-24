@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { FormField, fieldCls } from "@/components/form-ui";
 import { useAuth } from "@/lib/auth-context";
 import { useFormatPrice } from "@/lib/currency-context";
-import { fetchPaymentMethods, fetchWalletTransactions, formatDate } from "@/lib/store";
+import { fetchPaymentMethods, fetchWalletTransactions, fetchWalletBalance, formatDate } from "@/lib/store";
 import { uploadReceipt } from "@/lib/media";
 
 const KIND_LABELS: Record<string, string> = {
@@ -42,7 +42,8 @@ export function WalletPanel() {
   const [receipt, setReceipt] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const balance = profile?.wallet_balance ?? 0;
+  const { data: wallet } = useQuery({ queryKey: ["wallet", userId, "YER"], enabled: Boolean(userId), queryFn: () => fetchWalletBalance(userId, "YER") });
+  const balance = wallet?.balance ?? 0;
   const totalIn = txs.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
   const totalOut = txs.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
 

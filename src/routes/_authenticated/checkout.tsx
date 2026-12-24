@@ -1,3 +1,4 @@
+import { paymentProblem } from "@/lib/checkout-rules";
 import { buildHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -29,7 +30,7 @@ import { FormField, areaCls, fieldCls } from "@/components/form-ui";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
 import { useFormatPrice } from "@/lib/currency-context";
-import { fetchPaymentMethods, fetchSettings, type PaymentMethod } from "@/lib/store";
+import { fetchPaymentMethods, fetchSettings, fetchWalletBalance, type PaymentMethod } from "@/lib/store";
 import { YEMEN_GOVERNORATES } from "@/lib/yemen";
 import { uploadReceipt } from "@/lib/media";
 import { normalizeYemeniPhone, isValidYemeniPhone } from "@/lib/phone";
@@ -66,7 +67,7 @@ const ADDRESS_COLUMNS =
 function CheckoutPage() {
   const formatPrice = useFormatPrice();
   const { user, profile, refreshProfile } = useAuth();
-  const { items, total: subtotal, clearCart } = useCart();
+  const { items, total: subtotal, clearCart, loading: cartLoading } = useCart();
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -160,13 +161,7 @@ function CheckoutPage() {
     enabled: Boolean(user?.id),
     queryFn: async () => {
       if (!user?.id) return 0;
-      const { data, error } = await (supabase as any).rpc("get_wallet", {
-        requested_currency: "YER",
-      });
-      if (error) throw error;
-      return Array.isArray(data)
-        ? Number(data[0]?.balance ?? 0)
-        : Number(data?.balance ?? 0);
+      return (await fetchWalletBalance(user.id, "YER"))?.balance ?? 0;
     },
   });
 
@@ -228,7 +223,7 @@ function CheckoutPage() {
   }
 
   function validatePayment() {
-    if (loadingMethods) {
+    if (loadingMethods || !settings) {
       toast.error("انتظر حتى يتم تحميل طرق الدفع.");
       return false;
     }
@@ -240,14 +235,9 @@ function CheckoutPage() {
       toast.error("اختر طريقة الدفع.");
       return false;
     }
-    if (isWallet && Number(walletBalance) < total) {
-      toast.error("رصيد محفظتك غير كافٍ لإتمام هذا الطلب.");
-      return false;
-    }
-    if (needsReceipt && !receipt) {
-      toast.error("أرفق صورة إيصال التحويل قبل المتابعة.");
-      return false;
-    }
+    const problem = paymentProblem({ requiresReceipt: needsReceipt, reference, hasReceipt: Boolean(receipt), wallet: isWallet, balance: Number(walletBalance), total });
+    if (problem) { toast.error(problem); return false; }
+
     return true;
   }
 
@@ -382,18 +372,7 @@ function CheckoutPage() {
       }
       orderCreated = true;
 
-      if (isWallet) {
-        const { error: paymentError } = await (supabase as any).rpc(
-          "pay_order_from_wallet",
-          { _order_id: result.id },
-        );
-        if (paymentError) {
-          throw new Error(
-            `تم إنشاء الطلب رقم ${result.order_number} لكن تعذر خصم المبلغ من المحفظة: ${paymentError.message ?? "خطأ غير معروف"}. أعد المحاولة من صفحة الطلبات أو تواصل مع الدعم.`,
-          );
-        }
-        await refetchWalletBalance();
-      }
+      if (isWallet) await refetchWalletBalance();
 
       // The order has already been created securely. Failures in optional
       // address/profile housekeeping must not report the purchase as failed.
@@ -459,6 +438,8 @@ function CheckoutPage() {
       setBusy(false);
     }
   }
+
+  if (cartLoading && !success) return <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8"><h1 className="text-2xl font-black">إتمام الطلب</h1><p className="mt-4 text-muted-foreground" role="status">جارٍ استعادة منتجات سلتك...</p></main>;
 
   if (!items.length && !success) {
     return (
@@ -733,8 +714,8 @@ function CheckoutPage() {
                         <FormField label="رقم هاتف المحوّل">
                           <input value={senderPhone} onChange={(event) => setSenderPhone(event.target.value)} dir="ltr" className={fieldCls} maxLength={30} inputMode="tel" />
                         </FormField>
-                        <FormField label="رقم عملية التحويل">
-                          <input value={reference} onChange={(event) => setReference(event.target.value)} className={fieldCls} maxLength={120} />
+                        <FormField label="رقم عملية التحويل" required>
+                          <input value={reference} onChange={(event) => setReference(event.target.value)} className={fieldCls} maxLength={120} required />
                         </FormField>
                         <FormField label="صورة إيصال التحويل" required>
                           <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-card p-3 text-xs">
@@ -897,10 +878,10 @@ function CheckoutPage() {
           <p dir="ltr" className="mt-3 break-all font-mono text-lg font-black text-foreground">{success.orderNumber}</p>
           <p className="mt-3 rounded-2xl bg-muted p-3 text-xs leading-6 text-muted-foreground">
             {success.awaitingPayment
-              ? "تم تسجيل الطلب وإرسال بيانات التحويل للإدارة لمراجعة إيصال الدفع."
+              ? "تم إرسال الطلب إلى التاجر. الدفع بانتظار مراجعة الإيصال من الإدارة؛ لم يُعتمد بعد."
               : isWallet
-                ? "تم تسجيل الطلب ومعالجة الدفع من المحفظة."
-                : "تم تسجيل الطلب وسيظهر في صفحة طلباتي."}
+                ? "اكتمل الشراء وخُصم المبلغ من محفظتك وأُرسل الطلب إلى التاجر."
+                : "أُرسل الطلب إلى التاجر. ستدفع المبلغ عند الاستلام ويمكنك متابعة التجهيز والتوصيل من طلباتي."}
           </p>
           {success.cartClearFailed ? (
             <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">

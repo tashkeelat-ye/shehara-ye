@@ -71,6 +71,7 @@ function AuthPage() {
 
   useEffect(() => {
     if (!user || loading || (busy || vendorSetupInProgress) || (vendorSignup && role !== "vendor")) return;
+    try { if (role !== "vendor" && sessionStorage.getItem("shehara:vendor-onboarding")) return; } catch {}
     const home = role === "courier" ? "/courier" : role === "vendor" ? "/merchant/dashboard" : role === "admin" ? "/admin" : "/account";
     const safe = redirect && redirect.startsWith("/") && !redirect.startsWith("//") && !redirect.startsWith("/auth") && (!role || role === "customer") ? redirect : null;
     void navigate({ to: safe ?? home, replace: true });
@@ -101,6 +102,7 @@ function AuthPage() {
 
   function validateVendorStep(which: number) {
     if (which === 1) {
+      if (!user && !email.trim()) { toast.error("أدخل بريدًا حقيقيًا لتأكيد الحساب وتسجيل الدخول."); return false; }
       if ([firstName, secondName, lastName].some((v) => v.trim().length < 2)) { toast.error("أدخل الاسم الثلاثي كاملاً."); return false; }
       if (!isValidYemeniPhone(phone)) { toast.error("أدخل رقم هاتف يمنيًا صحيحًا من 9 أرقام."); return false; }
       if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toast.error("تحقق من صيغة البريد الإلكتروني."); return false; }
@@ -126,6 +128,7 @@ function AuthPage() {
       if (step === 1 && !vendorAuthCreated && !user) {
         setBusy(true);
         setVendorSetupInProgress(true);
+        try { sessionStorage.setItem("shehara:vendor-onboarding", "1"); } catch {}
         try {
           const accountResult = await signUp({
             phone: cleanPhone(phone),
@@ -161,6 +164,7 @@ function AuthPage() {
       if (vendorSignup) {
         if (![1, 2, 3].every(validateVendorStep)) return;
       } else {
+        if (!email.trim()) { toast.error("أدخل بريدًا حقيقيًا لتأكيد الحساب وتسجيل الدخول."); return; }
         if ([firstName, secondName, lastName].some((v) => v.trim().length < 2)) { toast.error("أدخل الاسم الثلاثي كاملاً."); return; }
         if (!isValidYemeniPhone(phone)) { toast.error("أدخل رقم هاتف يمنيًا صحيحًا."); return; }
         if (!province) { toast.error("اختر المحافظة."); return; }
@@ -234,7 +238,7 @@ function AuthPage() {
             <div className={vendorSignup && step > 1 ? "hidden" : "space-y-4"}>
             {mode === "signup" ? <><div className="grid gap-3 sm:grid-cols-2"><Field label="الاسم الأول *" id="firstName"><input id="firstName" required value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={50} className={inputCls} autoComplete="given-name" /></Field><Field label="الاسم الثاني *" id="secondName"><input id="secondName" required value={secondName} onChange={(e) => setSecondName(e.target.value)} maxLength={50} className={inputCls} /></Field></div><Field label="اللقب *" id="lastName"><input id="lastName" required value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={60} className={inputCls} autoComplete="family-name" /></Field></> : null}
             <Field label={isLogin ? "البريد الإلكتروني أو رقم الهاتف *" : "رقم الهاتف اليمني *"} id="phone"><div className="relative"><Phone className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="phone" required value={phone} onChange={(e) => setPhone(isLogin ? e.target.value : cleanPhone(e.target.value))} inputMode={isLogin ? "text" : "numeric"} autoComplete={isLogin ? "username" : "tel"} dir="ltr" maxLength={isLogin ? 254 : 9} placeholder={isLogin ? "البريد الإلكتروني أو رقم الهاتف" : "7XXXXXXXX"} className={`${inputCls} pr-10`} /></div><p className="mt-1 text-[10px] text-muted-foreground">{isLogin ? "استخدم البريد الذي أنشأت به الحساب أو رقم هاتف حسابك السابق." : "9 أرقام ويبدأ بـ 70 أو 71 أو 73 أو 77."}</p></Field>
-            {mode === "signup" ? <><Field label="البريد الإلكتروني (اختياري)" id="email"><div className="relative"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" className={`${inputCls} pr-10`} /></div></Field><Field label="المحافظة *" id="province"><select id="province" required value={province} onChange={(e) => setProvince(e.target.value)} className={inputCls}><option value="">اختر المحافظة</option>{YEMEN_GOVERNORATES.map((p) => <option key={p}>{p}</option>)}</select></Field></> : null}
+            {mode === "signup" ? <><Field label="البريد الإلكتروني *" id="email"><div className="relative"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/65" /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" className={`${inputCls} pr-10`} /></div></Field><Field label="المحافظة *" id="province"><select id="province" required value={province} onChange={(e) => setProvince(e.target.value)} className={inputCls}><option value="">اختر المحافظة</option>{YEMEN_GOVERNORATES.map((p) => <option key={p}>{p}</option>)}</select></Field></> : null}
             <Field label="كلمة المرور *" id="password"><PasswordInput id="password" value={password} show={showPassword} onChange={setPassword} onToggle={() => setShowPassword((v) => !v)} isLogin={isLogin} /></Field>
             {mode === "signup" ? <><div className="grid grid-cols-2 gap-2 rounded-xl bg-card p-3 ring-1 ring-border">{checks.map(([label, valid]) => <p key={label} className={`flex items-center gap-1.5 text-[10px] ${valid ? "text-emerald-700" : "text-muted-foreground"}`}><CheckCircle2 className="h-3.5 w-3.5" />{label}</p>)}</div><Field label="تأكيد كلمة المرور *" id="confirmPassword"><PasswordInput id="confirmPassword" value={confirmPassword} show={showConfirmPassword} onChange={setConfirmPassword} onToggle={() => setShowConfirmPassword((v) => !v)} isLogin={false} /></Field></> : null}
             </div>

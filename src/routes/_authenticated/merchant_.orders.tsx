@@ -1,3 +1,6 @@
+import { canPrepareOrder, nextMerchantStatus } from "@/lib/checkout-rules";
+import { buildHead } from "@/lib/seo";
+import { PAYMENT_STATUS_LABELS } from "@/lib/store";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   useCallback,
@@ -24,8 +27,9 @@ import { useAuth } from "@/lib/auth-context";
 import { formatPrice } from "@/lib/db";
 
 export const Route = createFileRoute(
-  "/_authenticated/merchant/orders",
+  "/_authenticated/merchant_/orders",
 )({
+  head: () => buildHead({path: "/merchant/orders", title: "طلبات متجري | شهارة", description: "تابع تجهيز منتجات متجرك وحالة الدفع والتوصيل."}),
   component: MerchantOrdersPage,
 });
 
@@ -42,7 +46,10 @@ type Order = {
   id: string;
   order_number: string;
   status: string;
-  total: number;
+  payment_status: string;
+  payment_method_code: string;
+  courier_name: string | null;
+  courier_phone: string | null;
   shipping_name: string;
   shipping_phone: string;
   shipping_city: string;
@@ -140,108 +147,10 @@ function MerchantOrdersPage() {
 
         setVendor(vendorResult.data);
 
-        const itemsResult =
-          await supabase
-            .from("order_items")
-            .select(
-              "id,order_id,product_id,product_name,product_image,unit_price,quantity,size,color,vendor_id,vendor_name,vendor_phone,vendor_city,vendor_status,vendor_note,vendor_updated_at",
-            )
-            .eq("vendor_id" as "id",
-              vendorResult.data.id,
-            )
-            .order(
-              "vendor_updated_at",
-              {
-                ascending: false,
-              },
-            )
-            .returns<OrderItem[]>();
+        const { data, error } = await supabase.rpc("merchant_order_list", { p_limit: 50, p_offset: 0 });
+        if (error) throw error;
+        setOrders((Array.isArray(data) ? data : []) as unknown as VendorOrder[]);
 
-        if (itemsResult.error) {
-          throw itemsResult.error;
-        }
-
-        const items =
-          itemsResult.data ?? [];
-
-        if (items.length === 0) {
-          setOrders([]);
-          return;
-        }
-
-        const orderIds = [
-          ...new Set(
-            items.map(
-              (item) =>
-                item.order_id,
-            ),
-          ),
-        ];
-
-        const ordersResult =
-          await supabase
-            .from("orders")
-            .select(
-              "id,order_number,status,total,shipping_name,shipping_phone,shipping_city,shipping_details,created_at",
-            )
-            .in("id", orderIds)
-            .order("created_at", {
-              ascending: false,
-            })
-            .returns<Order[]>();
-
-        if (ordersResult.error) {
-          throw ordersResult.error;
-        }
-
-        const orderMap =
-          new Map(
-            (
-              ordersResult.data ??
-              []
-            ).map((order) => [
-              order.id,
-              order,
-            ]),
-          );
-
-        const grouped =
-          new Map<
-            string,
-            VendorOrder
-          >();
-
-        for (const item of items) {
-          const order =
-            orderMap.get(
-              item.order_id,
-            );
-
-          if (!order) {
-            continue;
-          }
-
-          const current =
-            grouped.get(
-              item.order_id,
-            );
-
-          if (current) {
-            current.items.push(item);
-          } else {
-            grouped.set(
-              item.order_id,
-              {
-                order,
-                items: [item],
-              },
-            );
-          }
-        }
-
-        setOrders(
-          [...grouped.values()],
-        );
       } catch (error) {
         console.error(
           "[MerchantOrders] load failed:",
@@ -300,7 +209,7 @@ function MerchantOrdersPage() {
 
     try {
       const { error } =
-        await (supabase as any).rpc(
+        await supabase.rpc(
           "update_vendor_order_item_status",
           {
             p_order_item_id:
@@ -602,10 +511,7 @@ function OrderCard({
 
                   <StatusSelector
                     item={item}
-                    busy={
-                      busyId ===
-                      item.id
-                    }
+                    busy={busyId === item.id || !canPrepareOrder(order.payment_method_code, order.payment_status)}
                     onChange={
                       onStatusChange
                     }
@@ -661,6 +567,7 @@ function OrderCard({
               </p>
             </div>
 
+            <div className="rounded-xl bg-muted p-3"><p className="font-bold">الدفع: {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}</p><p className="mt-1">طريقة الدفع: {order.payment_method_code}</p><p className="mt-2">عامل التوصيل: {order.courier_name ?? "بانتظار التعيين من الإدارة"}</p>{order.courier_phone ? <p dir="ltr">{order.courier_phone}</p> : null}<p className="mt-2 text-muted-foreground">اعتماد التحويلات من الإدارة. حساب استلام مستحقاتك لا يعني أن الأموال حُوّلت إليه.</p></div>
             <div>
               <p className="text-muted-foreground">
                 تاريخ الطلب
@@ -707,9 +614,7 @@ function StatusSelector({
         }
         className="h-9 appearance-none rounded-xl border border-border bg-secondary pl-8 pr-3 text-[11px] outline-none"
       >
-        {Object.entries(
-          statusLabels,
-        ).map(
+        {Object.entries(statusLabels).filter(([value]) => value === item.vendor_status || nextMerchantStatus(item.vendor_status) === value).map(
           ([
             value,
             label,

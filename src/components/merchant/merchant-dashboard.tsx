@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { formatPrice } from "@/lib/db";
-import { fetchWalletTransactions } from "@/lib/store";
+import { fetchWalletTransactions, fetchWalletBalance } from "@/lib/store";
 
 type Vendor = {
   id: string;
@@ -270,18 +270,7 @@ export function MerchantDashboard({
          * وجود RPC جديدة.
          */
         try {
-          const { data, error } = await (supabase as any).rpc(
-            "get_wallet",
-            {
-              requested_currency: "YER",
-            },
-          );
-
-          if (error) {
-            throw error;
-          }
-
-          const walletRow = Array.isArray(data) ? data[0] : data;
+          const walletRow = await fetchWalletBalance(user.id, "YER");
 
           setWallet(
             walletRow

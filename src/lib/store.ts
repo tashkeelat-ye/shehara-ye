@@ -319,6 +319,12 @@ export async function fetchPaymentRequests(
   return data ?? [];
 }
 
+export async function fetchWalletBalance(userId: string, currency = "YER") {
+  const { data, error } = await supabase.from("wallets").select("id,user_id,currency,balance").eq("user_id", userId).eq("currency", currency).maybeSingle();
+  if (error) throw error;
+  return data ? { ...data, balance: Number(data.balance) } : null;
+}
+
 export async function fetchWalletTransactions(
   userId: string,
   currency?: WalletCurrency,

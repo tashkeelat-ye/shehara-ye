@@ -1,3 +1,4 @@
+import { cashToCollect } from "@/lib/checkout-rules";
 import {
   createFileRoute,
   redirect,
@@ -37,6 +38,7 @@ import { useAuth } from "@/lib/auth-context";
 
 import {
   ORDER_STATUS_LABELS,
+  PAYMENT_STATUS_LABELS,
   formatDate,
 } from "@/lib/store";
 
@@ -517,6 +519,8 @@ function CourierDashboard() {
       return;
     }
 
+    if (status === "delivered" && !window.confirm(order.payment_method_code === "cod" && order.payment_status !== "paid" ? "هل سلّمت الطلب واستلمت المبلغ النقدي كاملًا من العميل؟" : "هل سلّمت الطلب إلى العميل فعلًا؟")) return;
+
     setProcessingOrderId(
       order.id,
     );
@@ -927,6 +931,12 @@ function CourierDashboard() {
                           الإجمالي
                         </p>
                       </div>
+                    </div>
+
+                    <div className="mx-4 mt-4 rounded-2xl border border-border bg-muted p-4 text-sm">
+                      <p className="font-bold">حالة الدفع: {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}</p>
+                      <p className="mt-1 text-muted-foreground">طريقة الدفع: {order.payment_method_code === "cod" ? "نقدًا عند الاستلام" : order.payment_method_code === "wallet_balance" ? "رصيد المحفظة" : order.payment_method_code}</p>
+                      <p className="mt-2 leading-6">{order.payment_status === "paid" ? "الطلب مدفوع؛ لا تجمع المبلغ من العميل مرة أخرى." : order.payment_method_code === "cod" ? "المبلغ المطلوب تحصيله عند الاستلام: " + formatPrice(cashToCollect(order.payment_method_code, order.payment_status, order.total)) : "لا تجمع المبلغ نقدًا بدل التحويل. راجع الإدارة للتأكد من اعتماد الدفع."}</p>
                     </div>
 
                     <div className="grid gap-4 p-4 lg:grid-cols-[1fr_auto]">

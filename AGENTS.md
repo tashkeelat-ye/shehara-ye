@@ -11,4 +11,4 @@
 
 - Keep guest-cart persistence separate from per-user cloud snapshots; otherwise sign-in merges duplicate purchases and expose another account's cart.
 - Use the shared semantic palette and stable mobile navigation cells; global link overlays must never intercept sibling actions.
-- Show startup decoration once per browser session and ask permissions only in account context; shopping and checkout must remain uninterrupted.
+- Never obscure storefront content with global fetch or startup overlays; ask permissions only in account context, keeping shopping and checkout uninterrupted.

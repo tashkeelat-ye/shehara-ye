@@ -1,3 +1,5 @@
+import { buildHead } from "@/lib/seo";
+import { PayoutSettings } from "@/components/merchant/payout-settings";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { VendorLogoEditor } from "@/components/merchant/vendor-logo-editor";
@@ -6,18 +8,7 @@ import { MerchantDashboard } from "@/components/merchant/merchant-dashboard";
 export const Route = createFileRoute(
   "/_authenticated/merchant_/dashboard",
 )({
-  head: () => ({
-    meta: [
-      {
-        title: "لوحة التاجر | شهارة",
-      },
-      {
-        name: "description",
-        content:
-          "لوحة إدارة التاجر في شهارة لإدارة المنتجات والطلبات والمبيعات والمحفظة وهوية المتجر.",
-      },
-    ],
-  }),
+  head: () => buildHead({path: "/merchant/dashboard", title: "لوحة التاجر | شهارة", description: "تابع منتجات متجرك وطلبات العملاء وحساب استلام المستحقات."}),
 
   component: MerchantDashboardPage,
 });
@@ -31,6 +22,8 @@ function MerchantDashboardPage() {
       <VendorLogoEditor />
 
       <MerchantDashboard />
+
+      <PayoutSettings />
     </div>
   );
 }

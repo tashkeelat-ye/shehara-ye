@@ -1,3 +1,4 @@
+import { fetchWalletBalance } from "@/lib/store";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -87,14 +88,7 @@ function WalletPage() {
     queryKey: ["wallet", userId, currencyCode],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc(
-        "get_wallet",
-        { requested_currency: currencyCode },
-      );
-
-      if (error) throw new Error(error.message);
-
-      const row = Array.isArray(data) ? data[0] : data;
+      const row = await fetchWalletBalance(userId, currencyCode);
       if (!row) return null;
 
       return {
